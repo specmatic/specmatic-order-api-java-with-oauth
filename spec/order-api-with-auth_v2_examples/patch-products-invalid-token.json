@@ -6,7 +6,8 @@
       "path": "/products/10",
       "headers": {
         "Authorization": "Bearer invalid-token"
-      }
+      },
+      "body": {}
     },
     "http-response": {
       "status": 401,

@@ -370,7 +370,6 @@ paths:
       security:
         - apiKeyAuth: []
 components:
-  schemas:
   securitySchemes:
     basicAuth:
       type: http

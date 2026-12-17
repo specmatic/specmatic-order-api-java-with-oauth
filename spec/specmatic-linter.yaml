@@ -1,0 +1,10 @@
+profiles:
+  order-api:
+    types: [security, parameters, schema]
+    rules:
+      extends: [recommended]
+      exclude:
+        - security-scheme-oauth2
+        - no-numeric-ids
+      override:
+        parameter-length-required: error
