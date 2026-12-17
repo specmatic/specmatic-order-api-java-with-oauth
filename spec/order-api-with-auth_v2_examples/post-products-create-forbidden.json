@@ -1,5 +1,5 @@
 {
-  "name": "authenticated customer cannot create products because they lack the required scope",
+  "name": "API5:Broken function-level authorisation:authenticated customer should not create products because they lack the required scope",
   "before": [
     {
       "type": "http",

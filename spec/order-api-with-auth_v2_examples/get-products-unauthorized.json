@@ -1,5 +1,5 @@
 {
-  "name": "auth in spec but missing in implementation",
+  "name": "API2:Missing authentication:auth in spec but missing in implementation",
   "http-request": {
     "method": "GET",
     "path": "/products",

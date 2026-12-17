@@ -1,5 +1,5 @@
 {
-  "name": "service account cannot overwrite the internal cost price",
+  "name": "API3:Mass assignment:service account should not overwrite the internal cost price",
   "before": [
     {
       "type": "http",

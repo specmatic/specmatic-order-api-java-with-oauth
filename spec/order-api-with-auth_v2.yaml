@@ -33,7 +33,7 @@ paths:
         required: true
         description: Identifier of the product.
         examples:
-          "GET /products/{id} should not reveal the costPrice":
+          "API3:Excessive data exposure:GET /products/{id} should not reveal the costPrice":
             value: 10
           INVALID_ID:
             value: "344"
@@ -52,7 +52,7 @@ paths:
               schema:
                 $ref: "./common.yaml#/components/schemas/CustomerProduct"
               examples:
-                "GET /products/{id} should not reveal the costPrice":
+                "API3:Excessive data exposure:GET /products/{id} should not reveal the costPrice":
                   value:
                     name: "XYZ Phone"
                     type: "gadget"

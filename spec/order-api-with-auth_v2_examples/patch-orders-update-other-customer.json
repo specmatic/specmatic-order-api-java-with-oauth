@@ -1,5 +1,5 @@
 {
-  "name": "customer cannot update another customer's order",
+  "name": "API1:Broken object-level authorisation:customer should not update another customer's order",
   "before": [
     {
       "type": "http",
