@@ -37,6 +37,10 @@ public class ContractTestUsingTestContainerTest {
         return !"true".equals(System.getenv("CI")) || System.getProperty("os.name").toLowerCase().contains("linux");
     }
 
+    private static final String REPORT_DIRECTORY = "true".equals(System.getenv("CI"))
+            ? "./build/reports/specmatic"
+            : "./demo-reports/security-demo";
+
     private static final GenericContainer<?> testContainer = new GenericContainer<>("specmatic/enterprise:latest")
             .withCommand("test")
             .withEnv("APP_BASE_URL", "https://host.docker.internal:8443")
@@ -52,7 +56,7 @@ public class ContractTestUsingTestContainerTest {
             .withFileSystemBind("./spec", "/usr/src/app/spec", BindMode.READ_ONLY)
             .withFileSystemBind("./specmatic.yaml", "/usr/src/app/specmatic.yaml", BindMode.READ_ONLY)
             .withFileSystemBind("./certs", "/usr/src/app/certs", BindMode.READ_ONLY)
-            .withFileSystemBind("./build/reports/specmatic", "/usr/src/app/build/reports/specmatic", BindMode.READ_WRITE)
+            .withFileSystemBind(REPORT_DIRECTORY, "/usr/src/app/build/reports/specmatic", BindMode.READ_WRITE)
             .waitingFor(Wait.forLogMessage(".*Tests run:.*", 1))
             .withExtraHost("host.docker.internal", "host-gateway")
             .withLogConsumer(outputFrame -> System.out.print(outputFrame.getUtf8String()));
