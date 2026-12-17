@@ -41,3 +41,5 @@ In each HTML report, select the operation and expected response code to inspect 
 | PATCH /products/10 with costPrice as the authorised service account | 200 | 400 |
 
 If the HTML view omits request or response details, inspect the matching CTRF entry under `results.tests` using `extra.input` and `extra.outputs`. Redact credentials and tokens when sharing results.
+
+For API9, inspect each CTRF report under `results.summary.extra.executionDetails[].operations[]`. Filter by `coverageStatus == "missing in spec"`. Expect only `GET /v1/products` on `security-demo` and none on `security-demo-fixed`. Check the Gradle test XML after each run for Actuator warnings. Failed discovery can hide missing operations. The demo log should include `Total missed operations: 1 is greater than the maximum threshold of 0.` This check is separate from the contract test counts.
