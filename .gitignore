@@ -5,7 +5,7 @@ lib/*
 *.iml
 *.idea
 .gradle
-
+spec/build/*
 .vscode/*
 .specmatic
 .kotlin/

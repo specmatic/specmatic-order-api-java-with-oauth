@@ -9,7 +9,10 @@ tags:
   - name: Product
     description: Product operations.
 servers:
+  # FIX 1: Replace http with https below (hosts-https-only).
   - url: "http://localhost:3000"
+security:
+  - oAuth2AuthCode: ["product:create"]
 paths:
   /health:
     get:
@@ -50,7 +53,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "./common.yaml#/components/schemas/CustomerProduct"
+                $ref: "./common_v2.yaml#/components/schemas/CustomerProduct"
               examples:
                 "API3:Excessive data exposure:GET /products/{id} should not reveal the costPrice":
                   value:
@@ -103,7 +106,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "./common.yaml#/components/schemas/ProductUpdate"
+              $ref: "./common_v2.yaml#/components/schemas/ProductUpdate"
       security:
         - oAuth2AuthCode: ["product:create"]
     delete:
@@ -153,8 +156,10 @@ paths:
             application/json:
               schema:
                 type: array
+                # FIX 3: Uncomment maxItems below (array-max-items).
+                # maxItems: 100
                 items:
-                  $ref: "./common.yaml#/components/schemas/Product"
+                  $ref: "./common_v2.yaml#/components/schemas/Product"
         "401":
           $ref: "./common_responses.yaml#/components/responses/Unauthorized"
         "400":
@@ -172,14 +177,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "./common.yaml#/components/schemas/ProductDetails"
+              $ref: "./common_v2.yaml#/components/schemas/ProductDetails"
       responses:
         "201":
           description: POST /products
           content:
             application/json:
               schema:
-                $ref: "./common.yaml#/components/schemas/ProductId"
+                $ref: "./common_v2.yaml#/components/schemas/ProductId"
         "401":
           $ref: "./common_responses.yaml#/components/responses/Unauthorized"
         "400":
@@ -201,8 +206,9 @@ paths:
             application/json:
               schema:
                 type: array
+                maxItems: 100
                 items:
-                  $ref: "./common.yaml#/components/schemas/Order"
+                  $ref: "./common_v2.yaml#/components/schemas/Order"
               examples:
                 200_OK:
                   value:
@@ -245,14 +251,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "./common.yaml#/components/schemas/OrderDetails"
+              $ref: "./common_v2.yaml#/components/schemas/OrderDetails"
       responses:
         "201":
           description: POST /orders
           content:
             application/json:
               schema:
-                $ref: "./common.yaml#/components/schemas/OrderId"
+                $ref: "./common_v2.yaml#/components/schemas/OrderId"
         "401":
           $ref: "./common_responses.yaml#/components/responses/Unauthorized"
         "400":
@@ -285,7 +291,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "./common.yaml#/components/schemas/Order"
+                $ref: "./common_v2.yaml#/components/schemas/Order"
               examples:
                 DETAILS:
                   value:
@@ -344,7 +350,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "./common.yaml#/components/schemas/Order"
+              $ref: "./common_v2.yaml#/components/schemas/Order"
       security:
         - oAuth2AuthCode: ["order:create"]
     delete:
@@ -374,6 +380,7 @@ components:
   securitySchemes:
     basicAuth:
       type: http
+      # FIX 4: Replace basic with bearer; change description to "Bearer token authentication" (no-http-basic).
       scheme: basic
       description: Basic Authentication with username and password
     oAuth2AuthCode:
@@ -381,7 +388,9 @@ components:
       description: keycloak based oauth security example
       flows:
         authorizationCode:
+          # FIX 6: Replace http with https below (oauth-authorization-url-https-only).
           authorizationUrl: http://localhost:8083/realms/specmatic/protocol/openid-connect/auth
+          # FIX 7: Replace http with https below (oauth-token-url-https-only).
           tokenUrl: http://localhost:8083/realms/specmatic/protocol/openid-connect/token
           scopes:
             email: email
