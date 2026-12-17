@@ -7,4 +7,5 @@ lib/*
 .gradle
 
 .vscode/*
-.specmatic
+.specmatic.kotlin/
+.kotlin/
