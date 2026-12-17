@@ -30,3 +30,11 @@ On [security-demo-fixed](demo-reports/security-demo-fixed/test/html/index.html),
 [PATCH /products/{id}](spec/order-api-with-auth_v2.yaml) accepts a [ProductUpdate](spec/common.yaml) containing `id`, `name`, `type` and `inventory`, and sets `additionalProperties: false`. The store sets the cost price internally, so a client cannot write it. The [example](spec/order-api-with-auth_v2_examples/patch-products-cost-price-mass-assignment.json) uses the authorised service account to send `"costPrice": 0.01` and expects `400 Bad Request`.
 
 Open the `PATCH /products/{id}` → `400` entry for that example in both reports. On [security-demo](demo-reports/security-demo/test/html/index.html), the controller binds the request body directly to Product, so the client's `costPrice` overwrites the stored value and the API returns `200 OK`. On [security-demo-fixed](demo-reports/security-demo-fixed/test/html/index.html), the controller binds to a ProductRequest that lists only the writable fields and rejects other properties. The API returns `400 Bad Request` and the stored cost price is unchanged. The service account's ordinary [product update](spec/order-api-with-auth_v2_examples/patch-products-update.json) returns `200 OK` on both branches.
+
+## Forgotten and shadow APIs (API9:2023 · Improper inventory management)
+
+On `security-demo`, product search still accepts the retired `GET /v1/products` alongside `GET /products`. Only the current route appears in [OpenAPI](spec/order-api-with-auth_v2.yaml). On `security-demo-fixed`, the controller drops the old route.
+
+On both branches, [Specmatic](specmatic.yaml) compares Spring Boot's `/actuator/mappings` with OpenAPI and enforces `maxMissedOperationsInSpec: 0`. Search the [demo CTRF report](demo-reports/security-demo/test/ctrf/ctrf-report.json) for `/v1/products`. Its coverage status is `missing in spec`. The [fixed report](demo-reports/security-demo-fixed/test/ctrf/ctrf-report.json) has no such operation.
+
+This is a coverage check, so it adds no request example or sixth failed test. It checks routes on the running service. Other hosts and deployments need their own inventory checks.

@@ -63,7 +63,7 @@ open class Products {
         return ResponseEntity(HttpStatus.OK)
     }
 
-    @GetMapping("/products")
+    @GetMapping("/products", "/v1/products")
     fun search(
         @RequestParam(name = "name", required = false) name: String?,
         @RequestParam(name = "type", required = false) type: String?,

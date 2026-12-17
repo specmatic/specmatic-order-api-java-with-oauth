@@ -10,7 +10,7 @@ specmatic:
   governance:
     successCriteria:
       minCoveragePercentage: 70
-      maxMissedOperationsInSpec: 4
+      maxMissedOperationsInSpec: 0
       enforce: true
 components:
   sources:
