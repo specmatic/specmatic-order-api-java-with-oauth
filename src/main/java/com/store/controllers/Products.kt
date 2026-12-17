@@ -13,8 +13,19 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 import jakarta.validation.Valid
+import java.math.BigDecimal
 
 private val typesOfProducts = listOf("gadget", "book", "food", "other")
+
+data class ProductSummary(val id: Int, val name: String, val type: String, val inventory: Int)
+
+data class CustomerProduct(
+    val id: Int,
+    val name: String,
+    val type: String,
+    val inventory: Int,
+    val sellingPrice: BigDecimal
+)
 
 @RestController
 open class Products {
@@ -38,9 +49,10 @@ open class Products {
     }
 
     @GetMapping("/products/{id}")
-    fun get(@PathVariable("id") id: Int): Product {
+    fun get(@PathVariable("id") id: Int): CustomerProduct {
         try {
-            return productService.getProduct(id)
+            val product = productService.getProduct(id)
+            return CustomerProduct(product.id, product.name, product.type, product.inventory, product.sellingPrice)
         } catch (e: NoSuchElementException) {
             throw NotFoundException(e.message!!)
         }
@@ -66,11 +78,13 @@ open class Products {
         @RequestParam(name = "name", required = false) name: String?,
         @RequestParam(name = "type", required = false) type: String?,
         @RequestParam(name = "status", required = false) status: String?
-    ): ResponseEntity<List<Product>> {
+    ): ResponseEntity<List<ProductSummary>> {
         // An exception thrown by some internal bug...
         if (name == "unknown")
             return ResponseEntity(HttpStatus.INTERNAL_SERVER_ERROR)
-        val products = productService.findProducts(name, type, status)
+        val products = productService.findProducts(name, type, status).map {
+            ProductSummary(it.id, it.name, it.type, it.inventory)
+        }
         return ResponseEntity(products, HttpStatus.OK)
     }
 }
