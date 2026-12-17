@@ -26,8 +26,10 @@ class ApiKeyAuthenticationFilter : OncePerRequestFilter() {
         if (request.method == HttpMethod.DELETE.name()) {
             val apiKey = request.getHeader(API_KEY_HEADER)
 
-            if (apiKey != null && apiKey == VALID_API_KEY) {
-                logger.info("Request: ${request.method} ${request.requestURI} authenticated with valid API Key")
+            // Security demo: order cancellation checks only that a key was supplied.
+            val accepted = if (request.servletPath.startsWith("/orders/")) !apiKey.isNullOrBlank() else apiKey == VALID_API_KEY
+            if (accepted) {
+                logger.info("Request: ${request.method} ${request.requestURI} authenticated with API Key")
                 val authorities = listOf(SimpleGrantedAuthority("ROLE_API_KEY_USER"))
                 val authentication = UsernamePasswordAuthenticationToken(
                     User("api_key_user"),

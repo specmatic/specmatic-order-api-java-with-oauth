@@ -1,0 +1,19 @@
+{
+  "name": "invalid API key accepted by implementation",
+  "http-request": {
+    "method": "DELETE",
+    "path": "/orders/10",
+    "headers": {
+      "X-API-Key": "INVALID_KEY"
+    }
+  },
+  "http-response": {
+    "status": 401,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "error": "Unauthorized"
+    }
+  }
+}
