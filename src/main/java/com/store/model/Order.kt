@@ -11,7 +11,7 @@ class Order(@field:Positive val productid: Int = 0, @field:Positive val count: I
     var owner: String = ""
 
     companion object {
-        val idGenerator: AtomicInteger = AtomicInteger()
+        val idGenerator: AtomicInteger = AtomicInteger(21) // Demo seed IDs are 10 and 20.
     }
 }
 

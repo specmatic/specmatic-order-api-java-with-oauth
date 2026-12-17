@@ -18,7 +18,7 @@ data class Product(
     val sellingPrice = BigDecimal("499.99")
 
     companion object {
-        val idGenerator: AtomicInteger = AtomicInteger()
+        val idGenerator: AtomicInteger = AtomicInteger(21) // Demo seed IDs are 10 and 20.
     }
 }
 

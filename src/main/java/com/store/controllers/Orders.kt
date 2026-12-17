@@ -10,6 +10,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.*
 import java.util.NoSuchElementException
 import jakarta.validation.Valid
+import jakarta.validation.constraints.Positive
 
 @RestController
 class Orders {
@@ -23,7 +24,7 @@ class Orders {
     }
 
     @GetMapping("/orders/{id}")
-    fun get(@PathVariable("id") id: Int): Order {
+    fun get(@PathVariable("id") @Positive id: Int): Order {
         try {
             return orderService.getOrder(id)
         } catch (e: NoSuchElementException) {
@@ -32,14 +33,14 @@ class Orders {
     }
 
     @DeleteMapping("/orders/{id}")
-    fun delete(@PathVariable("id") id: Int, @AuthenticationPrincipal user: User): ResponseEntity<String> {
+    fun delete(@PathVariable("id") @Positive id: Int, @AuthenticationPrincipal user: User): ResponseEntity<String> {
         orderService.deleteOrder(id)
         return ResponseEntity(HttpStatus.OK)
     }
 
     @PatchMapping("/orders/{id}")
     fun update(
-        @PathVariable("id") id: Int,
+        @PathVariable("id") @Positive id: Int,
         @Valid @RequestBody order: Order,
         @AuthenticationPrincipal user: User
     ): ResponseEntity<String> {
@@ -50,6 +51,6 @@ class Orders {
     @GetMapping("/orders")
     fun search(
         @RequestParam(name = "status", required = false) status: OrderStatus?,
-        @RequestParam(name = "productid", required = false) productid: Int?
-    ): List<Order> = orderService.findOrders(status, productid)
+        @RequestParam(name = "productid", required = false) @Positive productid: Int?
+    ): List<Order> = orderService.findOrders(status, productid).take(100)
 }

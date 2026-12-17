@@ -31,7 +31,6 @@ services:
       retries: 18
 
   order-api:
-    image: specmaticdemo/specmatic-order-api-java-with-oauth:latest
     build:
       context: .
       dockerfile: Dockerfile

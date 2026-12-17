@@ -25,11 +25,15 @@ paths:
             text/plain:
               schema:
                 type: string
+                maxLength: 64
       security: []
   "/products/{id}":
     parameters:
       - schema:
           type: integer
+          format: int32
+          minimum: 1
+          maximum: 2147483647
         name: id
         in: path
         required: true
@@ -94,6 +98,7 @@ paths:
             text/plain:
               schema:
                 type: string
+                maxLength: 64
         "401":
           $ref: "./common_responses.yaml#/components/responses/Unauthorized"
         "400":
@@ -121,6 +126,7 @@ paths:
             text/plain:
               schema:
                 type: string
+                maxLength: 64
               examples:
                 DELETE_PRODUCT:
                   value: "success"
@@ -143,6 +149,8 @@ paths:
           description: Filter products by product type.
           schema:
             type: string
+            maxLength: 6
+            pattern: "^[a-z]+$"
             enum:
               - gadget
               - book
@@ -155,8 +163,7 @@ paths:
             application/json:
               schema:
                 type: array
-                # FIX 3: Uncomment maxItems below (array-max-items).
-                # maxItems: 100
+                maxItems: 100
                 items:
                   $ref: "./common_v2.yaml#/components/schemas/Product"
         "401":
@@ -222,6 +229,9 @@ paths:
       parameters:
         - schema:
             type: integer
+            format: int32
+            minimum: 1
+            maximum: 2147483647
           in: query
           name: productid
           description: Filter orders by product identifier.
@@ -230,6 +240,9 @@ paths:
               value: 10
         - schema:
             type: string
+            maxLength: 9
+            pattern: "^[a-z]+$"
+            enum: [pending, fulfilled, cancelled]
           in: query
           name: status
           description: Filter orders by fulfillment status.
@@ -270,6 +283,9 @@ paths:
     parameters:
       - schema:
           type: integer
+          format: int32
+          minimum: 1
+          maximum: 2147483647
         name: id
         in: path
         required: true
@@ -332,6 +348,7 @@ paths:
             text/plain:
               schema:
                 type: string
+                maxLength: 64
         "401":
           $ref: "./common_responses.yaml#/components/responses/Unauthorized"
         "400":
@@ -365,6 +382,7 @@ paths:
             text/plain:
               schema:
                 type: string
+                maxLength: 64
               examples:
                 DELETE_ORDER:
                   value: "success"
