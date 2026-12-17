@@ -1,6 +1,6 @@
 # Security demo
 
-Each scenario is a bug planted on `security-demo` and fixed on `security-demo-fixed`. The [OpenAPI spec](spec/order-api-with-auth_v2.yaml) describes the secure behaviour, so Specmatic's contract tests fail wherever the implementation departs from it. [AGENTS.md](AGENTS.md) explains how to run both branches.
+Each scenario is a bug planted on `security-demo` and fixed on `security-demo-fixed`. The [OpenAPI spec](spec/order-api-with-auth_v2.yaml) describes the secure behaviour, so Specmatic's contract tests fail wherever the implementation departs from it. [AGENTS.md](AGENTS.md) explains how to run both branches and check the results.
 
 Reports: [security-demo](demo-reports/security-demo/test/html/index.html) · [security-demo-fixed](demo-reports/security-demo-fixed/test/html/index.html)
 
@@ -14,14 +14,15 @@ Reports: [security-demo](demo-reports/security-demo/test/html/index.html) · [se
 | API5 | Broken function-level authorisation | `POST /products` as a customer | 201 | 403 |
 | API9 | Shadow API | `GET /v1/products` | Served, not in spec | Removed |
 
-Each example file is under `spec/order-api-with-auth_v2_examples/`.
+Each example file is under `spec/order-api-with-auth_v2_examples/`. A control example, where present, shows the legitimate request still works on both branches.
 
 ## API1: Broken object-level authorisation
 
 - **Spec:** `PATCH /orders/{id}` requires `order:create`. Each order belongs to the Keycloak user who created it. Order 10 belongs to `user1` and order 20 belongs to `user2`.
 - **Bug:** The API checks only the scope, so `user1` can cancel order 20.
 - **Fix:** The API loads the order in the path, requires the body ID to match, and checks that the caller owns it.
-- **Examples:** `patch-orders-update-other-customer.json` (expects 403). `patch-orders-update.json`, where `user1` updates order 10, returns 200 on both branches.
+- **Example:** `patch-orders-update-other-customer.json` (expects 403).
+- **Control:** `patch-orders-update.json`, where `user1` updates order 10 (200).
 
 Only this operation identifies individual customers. `GET /orders/{id}` uses a shared Basic Auth user and `DELETE /orders/{id}` uses an API key.
 
@@ -51,14 +52,16 @@ Only this operation identifies individual customers. `GET /orders/{id}` uses a s
 - **Spec:** `ProductUpdate` allows only `id`, `name`, `type` and `inventory`, and rejects other properties.
 - **Bug:** The controller binds the body directly to Product, so `"costPrice": 0.01` overwrites the stored cost price.
 - **Fix:** The controller binds to a request type that contains only the writable fields.
-- **Examples:** `patch-products-cost-price-mass-assignment.json` (expects 400). `patch-products-update.json` returns 200 on both branches.
+- **Example:** `patch-products-cost-price-mass-assignment.json`, sent as the service account (expects 400).
+- **Control:** `patch-products-update.json` (200).
 
 ## API5: Broken function-level authorisation
 
 - **Spec:** `POST /products` requires the `product:create` scope. Keycloak omits that scope for customers.
 - **Bug:** The API checks only that the caller is authenticated.
 - **Fix:** The API requires `SCOPE_product:create`.
-- **Examples:** `post-products-create-forbidden.json`, sent as `user1` (expects 403). `post-products-create.json`, sent as the service account, returns 201 on both branches.
+- **Example:** `post-products-create-forbidden.json`, sent as `user1` (expects 403).
+- **Control:** `post-products-create.json`, sent as the service account (201).
 
 ## API9: Shadow API
 

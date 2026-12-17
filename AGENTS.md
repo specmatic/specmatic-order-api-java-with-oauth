@@ -1,12 +1,14 @@
 # Security demo
 
-Read [SECURITY-DEMO.md](SECURITY-DEMO.md) for the scenarios and examples. Use these branches locally. Never deploy `security-demo`, which intentionally weakens production security.
+[SECURITY-DEMO.md](SECURITY-DEMO.md) describes each scenario, its example and the expected result on each branch. This file explains how to run the demo and check its results. Use these branches only on your machine. Never deploy `security-demo`, because it deliberately weakens production security.
+
+Keep this file, SECURITY-DEMO.md and the contract examples identical on both branches.
 
 ## Run both branches
 
-Run from the repository root with Docker running, port 8443 free, and `CI` unset. The Gradle wrapper starts the app and Testcontainers starts Keycloak and Specmatic. The test uses `specmatic/enterprise:latest`. The verified local image was Enterprise 1.31.0.
+Run from the repository root with Docker running, port 8443 free and `CI` unset. Gradle starts the app, and Testcontainers starts Keycloak and Specmatic (`specmatic/enterprise:latest`, last verified with 1.31.0). Use the container test because it exercises the production security configuration.
 
-Check `git status -sb` first. Preserve local edits and note the starting branch. Run each block separately. The first Gradle command should exit nonzero, so continue to the fixed branch after checking the failures.
+Run `git status -sb` first, keep any local edits, and note the starting branch. Run each block separately. The first block should exit nonzero. Check its failures, then continue.
 
 ```sh
 git switch security-demo
@@ -18,29 +20,19 @@ git switch security-demo-fixed
 ./gradlew test --tests com.store.ContractTestUsingTestContainerTest --rerun-tasks
 ```
 
-Return to the starting branch after comparing results. Use the container test for this demo because it exercises the production security configuration. Keep the contract examples, this file and SECURITY-DEMO.md identical on both branches.
+Return to the starting branch when you finish.
 
-## Compare reports
+## Check the results
 
-| Branch | HTML | CTRF JSON | Expected contract results |
+| Branch | HTML | CTRF JSON | Contract tests |
 | --- | --- | --- | --- |
-| security-demo | [Open report](demo-reports/security-demo/test/html/index.html) | [Results](demo-reports/security-demo/test/ctrf/ctrf-report.json) | 173 passed, 6 failed |
-| security-demo-fixed | [Open report](demo-reports/security-demo-fixed/test/html/index.html) | [Results](demo-reports/security-demo-fixed/test/ctrf/ctrf-report.json) | 179 passed, 0 failed |
+| security-demo | [Report](demo-reports/security-demo/test/html/index.html) | [Results](demo-reports/security-demo/test/ctrf/ctrf-report.json) | 173 passed, 6 failed |
+| security-demo-fixed | [Report](demo-reports/security-demo-fixed/test/html/index.html) | [Results](demo-reports/security-demo-fixed/test/ctrf/ctrf-report.json) | 179 passed, 0 failed |
 
-Both directories are gitignored and survive branch switches and Gradle clean. Each run replaces its own report. Confirm the files were refreshed before relying on them, especially if startup failed. With `CI=true`, reports go under `build/reports/specmatic/test/` instead.
+The six failures are the example-based scenarios in SECURITY-DEMO.md: API1, both API2 scenarios, both API3 scenarios and API5. API9 is a coverage check and is not counted.
 
-In each HTML report, select the operation and expected response code to inspect the request and actual response. Verify these exact differences. A startup failure or a different status code does not demonstrate the intended defect.
+Report directories are gitignored, so they survive branch switches and `gradle clean`. Each run overwrites its own branch's report. Check that the files were refreshed, especially after a startup failure. With `CI=true`, reports go to `build/reports/specmatic/test/` instead.
 
-| Request | security-demo | security-demo-fixed |
-| --- | --- | --- |
-| GET /products without Basic credentials | 200 | 401 |
-| DELETE /orders/10 with an invalid API key | 200 | 401 |
-| POST /products as a customer without product:create | 201 | 403 |
-| POST /products as the authorised service account | 201 | 201 |
-| GET /products/10 as a customer | 200 with unexpected costPrice | 200 with sellingPrice only among prices |
-| PATCH /products/10 with costPrice as the authorised service account | 200 | 400 |
-| PATCH /orders/20 as user1, whose order is 10 | 200 | 403 |
+**Status codes.** Each status code must match the summary table in SECURITY-DEMO.md, and each scenario's control example must pass on both branches. In the HTML report, select the operation and expected status to see the request and the actual response. If the HTML omits details, read the matching CTRF entry under `results.tests` (`extra.input` and `extra.outputs`). A startup failure or a different status code does not demonstrate the intended defect. Redact credentials and tokens when you share results.
 
-If the HTML view omits request or response details, inspect the matching CTRF entry under `results.tests` using `extra.input` and `extra.outputs`. Redact credentials and tokens when sharing results.
-
-For API9, inspect each CTRF report under `results.summary.extra.executionDetails[].operations[]`. Filter by `coverageStatus == "missing in spec"`. Expect only `GET /v1/products` on `security-demo` and none on `security-demo-fixed`. Check the Gradle test XML after each run for Actuator warnings. Failed discovery can hide missing operations. The demo log should include `Total missed operations: 1 is greater than the maximum threshold of 0.` This check is separate from the contract test counts.
+**API9.** In each CTRF report, filter `results.summary.extra.executionDetails[].operations[]` by `coverageStatus == "missing in spec"`. Expect only `GET /v1/products` on `security-demo` and nothing on `security-demo-fixed`. The `security-demo` log should include `Total missed operations: 1 is greater than the maximum threshold of 0.` Check the Gradle test XML for Actuator warnings, because a failed route discovery can hide missing operations.
