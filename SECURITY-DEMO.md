@@ -45,7 +45,7 @@ Only this operation identifies individual customers. `GET /orders/{id}` uses a s
 - **Spec:** The customer product response allows `sellingPrice` but not the internal `costPrice`, because it sets `additionalProperties: false` ([common.yaml](spec/common.yaml)).
 - **Bug:** The controller returns the whole Product, including `costPrice`. The status is still 200, but Specmatic reports the extra field.
 - **Fix:** The controller returns only `id`, `name`, `type`, `inventory` and `sellingPrice`.
-- **Where to look:** `GET /products/{id}` → 200 (`GET_DETAILS`) in both reports.
+- **Where to look:** `GET /products/{id}` → 200 (`GET /products/{id} should not reveal the costPrice`) in both reports.
 
 ## API3: Mass assignment
 
