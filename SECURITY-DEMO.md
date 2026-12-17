@@ -1,46 +1,70 @@
 # Security demo
 
-## Missing authentication (API2:2023 · Require authentication on protected operations and check that the API rejects requests without a valid identity.)
-Spec declares that GET /products requires auth but implementation doesn't honor that. Specmatic can find such issues with its
-automatic contract tests that checks that the implementation is faithful to the specification.
+Each scenario is a bug planted on `security-demo` and fixed on `security-demo-fixed`. The [OpenAPI spec](spec/order-api-with-auth_v2.yaml) describes the secure behaviour, so Specmatic's contract tests fail wherever the implementation departs from it. [AGENTS.md](AGENTS.md) explains how to run both branches.
 
-See @spec/order-api-with-auth_v2_examples/get-products-unauthorized.json. Fails on `security-demo`. Fixed in `security-demo-fixed`.
+Reports: [security-demo](demo-reports/security-demo/test/html/index.html) · [security-demo-fixed](demo-reports/security-demo-fixed/test/html/index.html)
 
-## Broken authentication (API2:2023 · Validate credentials and token lifetime and integrity so a caller cannot assume another identity.)
-Spec declares that DELETE /orders requires an api key based auth. A bug is introduced where any non empty api key is allowed.
+| OWASP | Scenario | Request | security-demo | security-demo-fixed |
+| --- | --- | --- | --- | --- |
+| API1 | Broken object-level authorisation | `PATCH /orders/20` as `user1` | 200 | 403 |
+| API2 | Missing authentication | `GET /products` without credentials | 200 | 401 |
+| API2 | Broken authentication | `DELETE /orders/10` with an invalid API key | 200 | 401 |
+| API3 | Excessive data exposure | `GET /products/10` as a customer | 200 with `costPrice` | 200 without `costPrice` |
+| API3 | Mass assignment | `PATCH /products/10` with `costPrice` | 200 | 400 |
+| API5 | Broken function-level authorisation | `POST /products` as a customer | 201 | 403 |
+| API9 | Shadow API | `GET /v1/products` | Served, not in spec | Removed |
 
-See @spec/order-api-with-auth_v2_examples/delete-orders-invalid-api-key.json. On `security-demo`, `DELETE /orders/10` accepts `X-API-Key: INVALID_KEY` and returns `200 OK` because it only checks for a nonblank key. On `security-demo-fixed`, the API checks the key's value and returns `401 Unauthorized`.
+Each example file is under `spec/order-api-with-auth_v2_examples/`.
 
-## Broken object-level authorisation (API1:2023 · Check that the authenticated caller may act on the specific object, every time an operation uses a caller-supplied object ID.)
+## API1: Broken object-level authorisation
 
-Each order has an owner, recorded from the caller's Keycloak username when the order is created. Order 10 belongs to `user1`. Order 20 belongs to another customer, `user2`. The owner is never read from or written to JSON.
+- **Spec:** `PATCH /orders/{id}` requires `order:create`. Each order belongs to the Keycloak user who created it. Order 10 belongs to `user1` and order 20 belongs to `user2`.
+- **Bug:** The API checks only the scope, so `user1` can cancel order 20.
+- **Fix:** The API loads the order in the path, requires the body ID to match, and checks that the caller owns it.
+- **Examples:** `patch-orders-update-other-customer.json` (expects 403). `patch-orders-update.json`, where `user1` updates order 10, returns 200 on both branches.
 
-[PATCH /orders/{id}](spec/order-api-with-auth_v2.yaml) requires `order:create`, and `user1` has that scope. The [example](spec/order-api-with-auth_v2_examples/patch-orders-update-other-customer.json) has `user1` cancel order 20 and expects `403 Forbidden`. An order that does not exist returns `404 Not Found`.
+Only this operation identifies individual customers. `GET /orders/{id}` uses a shared Basic Auth user and `DELETE /orders/{id}` uses an API key.
 
-## Broken function-level authorisation (API5:2023 · Require explicit permission to create products.)
+## API2: Missing authentication
 
-[POST /products](spec/order-api-with-auth_v2.yaml) requires the OAuth scope `product:create`. The [customer example](spec/order-api-with-auth_v2_examples/post-products-create-forbidden.json) requests that scope as `user1`. Keycloak authenticates the customer but omits the scope because the customer can only create orders.
+- **Spec:** `GET /products` requires Basic Auth.
+- **Bug:** The endpoint accepts requests without credentials.
+- **Fix:** The endpoint requires credentials.
+- **Example:** `get-products-unauthorized.json` (expects 401).
 
-Compare the `POST /products` entries in the two reports. On [security-demo](demo-reports/security-demo/test/html/index.html), the API checks only that the caller is authenticated, so the customer gets `201 Created`. On [security-demo-fixed](demo-reports/security-demo-fixed/test/html/index.html), the API checks `SCOPE_product:create` and returns `403 Forbidden`. The [authorised service account](spec/order-api-with-auth_v2_examples/post-products-create.json) gets `201 Created` on both branches.
+## API2: Broken authentication
 
-## Excessive data exposure (API3:2023 · Return only the properties the caller is allowed to see.)
+- **Spec:** `DELETE /orders/{id}` requires a valid `X-API-Key`.
+- **Bug:** The API accepts any non-blank key.
+- **Fix:** The API checks the key's value.
+- **Example:** `delete-orders-invalid-api-key.json` (expects 401).
 
-Open the `GET /products/{id}` → `200` entry for `GET_DETAILS` in both reports. The [customer response schema](spec/common.yaml) requires `sellingPrice` and sets `additionalProperties: false`. The store's internal `costPrice` is outside that contract.
+## API3: Excessive data exposure
 
-On [security-demo](demo-reports/security-demo/test/html/index.html), the controller returns the entire Product for `GET /products/10`. The customer sees both the selling price (499.99) and the cost price (350.00). Specmatic flags the unexpected `costPrice` even though the status is 200.
+- **Spec:** The customer product response allows `sellingPrice` but not the internal `costPrice`, because it sets `additionalProperties: false` ([common.yaml](spec/common.yaml)).
+- **Bug:** The controller returns the whole Product, including `costPrice`. The status is still 200, but Specmatic reports the extra field.
+- **Fix:** The controller returns only `id`, `name`, `type`, `inventory` and `sellingPrice`.
+- **Where to look:** `GET /products/{id}` → 200 (`GET_DETAILS`) in both reports.
 
-On [security-demo-fixed](demo-reports/security-demo-fixed/test/html/index.html), the controller maps the product to a customer response containing only `id`, `name`, `type`, `inventory` and `sellingPrice`. Compare the response bodies to confirm that the selling price remains visible.
+## API3: Mass assignment
 
-## Mass assignment (API3:2023 · Allow writes only to properties the caller is permitted to change; do not automatically bind arbitrary client fields to the domain object.)
+- **Spec:** `ProductUpdate` allows only `id`, `name`, `type` and `inventory`, and rejects other properties.
+- **Bug:** The controller binds the body directly to Product, so `"costPrice": 0.01` overwrites the stored cost price.
+- **Fix:** The controller binds to a request type that contains only the writable fields.
+- **Examples:** `patch-products-cost-price-mass-assignment.json` (expects 400). `patch-products-update.json` returns 200 on both branches.
 
-[PATCH /products/{id}](spec/order-api-with-auth_v2.yaml) accepts a [ProductUpdate](spec/common.yaml) containing `id`, `name`, `type` and `inventory`, and sets `additionalProperties: false`. The store sets the cost price internally, so a client cannot write it. The [example](spec/order-api-with-auth_v2_examples/patch-products-cost-price-mass-assignment.json) uses the authorised service account to send `"costPrice": 0.01` and expects `400 Bad Request`.
+## API5: Broken function-level authorisation
 
-Open the `PATCH /products/{id}` → `400` entry for that example in both reports. On [security-demo](demo-reports/security-demo/test/html/index.html), the controller binds the request body directly to Product, so the client's `costPrice` overwrites the stored value and the API returns `200 OK`. On [security-demo-fixed](demo-reports/security-demo-fixed/test/html/index.html), the controller binds to a ProductRequest that lists only the writable fields and rejects other properties. The API returns `400 Bad Request` and the stored cost price is unchanged. The service account's ordinary [product update](spec/order-api-with-auth_v2_examples/patch-products-update.json) returns `200 OK` on both branches.
+- **Spec:** `POST /products` requires the `product:create` scope. Keycloak omits that scope for customers.
+- **Bug:** The API checks only that the caller is authenticated.
+- **Fix:** The API requires `SCOPE_product:create`.
+- **Examples:** `post-products-create-forbidden.json`, sent as `user1` (expects 403). `post-products-create.json`, sent as the service account, returns 201 on both branches.
 
-## Forgotten and shadow APIs (API9:2023 · Improper inventory management)
+## API9: Shadow API
 
-On `security-demo`, product search still accepts the retired `GET /v1/products` alongside `GET /products`. Only the current route appears in [OpenAPI](spec/order-api-with-auth_v2.yaml). On `security-demo-fixed`, the controller drops the old route.
+- **Spec:** Only `GET /products` is documented.
+- **Bug:** The retired `GET /v1/products` route still works.
+- **Fix:** The retired route is removed.
+- **Check:** [specmatic.yaml](specmatic.yaml) compares `/actuator/mappings` with the spec and sets `maxMissedOperationsInSpec: 0`. The demo's [CTRF report](demo-reports/security-demo/test/ctrf/ctrf-report.json) lists `/v1/products` as `missing in spec`. The [fixed report](demo-reports/security-demo-fixed/test/ctrf/ctrf-report.json) does not list it.
 
-On both branches, [Specmatic](specmatic.yaml) compares Spring Boot's `/actuator/mappings` with OpenAPI and enforces `maxMissedOperationsInSpec: 0`. Search the [demo CTRF report](demo-reports/security-demo/test/ctrf/ctrf-report.json) for `/v1/products`. Its coverage status is `missing in spec`. The [fixed report](demo-reports/security-demo-fixed/test/ctrf/ctrf-report.json) has no such operation.
-
-This is a coverage check, so it adds no request example or sixth failed test. It checks routes on the running service. Other hosts and deployments need their own inventory checks.
+This is a coverage check, not an example, so it doesn't change the pass/fail counts. It sees only routes on the running service.
