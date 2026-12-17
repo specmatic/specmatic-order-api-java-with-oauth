@@ -57,14 +57,14 @@ It also verifies that a request without a client certificate fails during the TL
 
 ### Docker Compose end-to-end test
 
-The Dockerfile copies a prebuilt application JAR, so build it before starting Compose:
+Build the Order API JAR before starting Compose. The test service uses the `specmatic/enterprise-snapshots:latest` image with its built-in entrypoint.
 
 ```shell
 ./gradlew bootJar
 docker compose -f docker-compose-test.yaml up --build --abort-on-container-exit --exit-code-from specmatic-test
 ```
 
-Compose starts Keycloak, the Order API, and Specmatic Enterprise. It mounts the checked-in contract/examples and `certs`, then uses the client JKS plus an HTTPS mTLS health check before running the contract suite.
+Compose starts Keycloak, the Order API, and Specmatic Enterprise. Keycloak serves HTTPS on host port 8083 and uses `https://keycloak:8443/realms/specmatic` as its issuer. The Order API and Specmatic’s HTTP fixtures connect directly to Keycloak over mTLS. `SPECMATIC_HTTP_FIXTURE_MTLS_ORIGIN` binds the fixture’s JVM client certificate to Keycloak’s HTTPS origin. Compose waits for Keycloak discovery and the Order API Actuator health endpoint before starting the contract suite.
 
 Reports are written to:
 

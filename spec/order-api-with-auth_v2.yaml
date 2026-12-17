@@ -9,8 +9,7 @@ tags:
   - name: Product
     description: Product operations.
 servers:
-  # FIX 1: Replace http with https below (hosts-https-only).
-  - url: "http://localhost:3000"
+  - url: "https://order-api:8443"
 security:
   - oAuth2AuthCode: ["product:create"]
 paths:
@@ -388,10 +387,8 @@ components:
       description: keycloak based oauth security example
       flows:
         authorizationCode:
-          # FIX 6: Replace http with https below (oauth-authorization-url-https-only).
-          authorizationUrl: http://localhost:8083/realms/specmatic/protocol/openid-connect/auth
-          # FIX 7: Replace http with https below (oauth-token-url-https-only).
-          tokenUrl: http://localhost:8083/realms/specmatic/protocol/openid-connect/token
+          authorizationUrl: https://keycloak:8443/realms/specmatic/protocol/openid-connect/auth
+          tokenUrl: https://keycloak:8443/realms/specmatic/protocol/openid-connect/token
           scopes:
             email: email
             order:create: Create and update orders
