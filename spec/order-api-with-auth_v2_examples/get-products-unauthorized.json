@@ -1,0 +1,19 @@
+{
+  "name": "auth in spec but missing in implementation",
+  "http-request": {
+    "method": "GET",
+    "path": "/products",
+    "headers": {
+      "Authorization": ""
+    }
+  },
+  "http-response": {
+    "status": 401,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "error": "Unauthorized"
+    }
+  }
+}

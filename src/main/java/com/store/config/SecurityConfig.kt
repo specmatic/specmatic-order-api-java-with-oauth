@@ -35,6 +35,7 @@ open class SecurityConfig {
 
                 // GET endpoints require Basic Auth
                 auth.requestMatchers(HttpMethod.GET, "/health").permitAll()
+                auth.requestMatchers(HttpMethod.GET, "/products").permitAll() // Demo: intentionally bypass Basic Auth
                 auth.requestMatchers(HttpMethod.GET, "/products/**").authenticated()
                 auth.requestMatchers(HttpMethod.GET, "/orders/**").authenticated()
 
