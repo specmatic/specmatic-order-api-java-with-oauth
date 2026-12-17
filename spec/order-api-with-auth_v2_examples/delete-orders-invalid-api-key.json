@@ -1,5 +1,5 @@
 {
-  "name": "invalid API key should not be accepted by implementation",
+  "name": "API2:Broken authentication:invalid API key should not be accepted by implementation",
   "http-request": {
     "method": "DELETE",
     "path": "/orders/10",
