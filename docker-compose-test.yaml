@@ -10,6 +10,17 @@ services:
       - ./keycloak:/opt/keycloak/data/import:ro
     ports:
       - "8083:8080"
+    healthcheck:
+      test: |
+        /bin/bash -ec '
+          exec 3<>/dev/tcp/127.0.0.1/8080
+          printf "GET /realms/specmatic/.well-known/openid-configuration HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3
+          read -r protocol status reason <&3
+          test "$$status" = 200
+        '
+      interval: 2s
+      timeout: 2s
+      retries: 45
 
   order-api:
     image: specmaticdemo/specmatic-order-api-java-with-oauth:latest
@@ -18,7 +29,7 @@ services:
       dockerfile: Dockerfile
     depends_on:
       keycloak:
-        condition: service_started
+        condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: prod
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/specmatic
@@ -33,13 +44,21 @@ services:
       - ./certs:/certs:ro
     ports:
       - "8443:8443"
+    healthcheck:
+      test: >-
+        test "$$(curl --silent --show-error --output /dev/null --write-out '%{http_code}'
+        --cacert /certs/ca.crt --cert /certs/specmatic-client.crt --key /certs/specmatic-client.key
+        https://order-api:8443/actuator/health)" = 200
+      interval: 2s
+      timeout: 2s
+      retries: 45
     restart: on-failure
 
   specmatic-test:
     image: specmatic/enterprise:latest
     depends_on:
       order-api:
-        condition: service_started
+        condition: service_healthy
     working_dir: /usr/src/app
     environment:
       APP_BASE_URL: https://order-api:8443
@@ -54,24 +73,4 @@ services:
       KEYCLOAK_SERVICE_ACCOUNT_PASSWORD: SvcAcct-Products!2026
     volumes:
       - .:/usr/src/app
-    entrypoint: ["/bin/bash"]
-    command:
-      - -ec
-      - |
-        set -euo pipefail
-
-        bash scripts/wait_for_http.sh \
-          "http://keycloak:8080/realms/specmatic/.well-known/openid-configuration" \
-          "Keycloak" \
-          90 \
-          2
-        bash scripts/wait_for_http.sh \
-          "https://order-api:8443/health" \
-          "Order API" \
-          90 \
-          2 \
-          "200" \
-          --cacert certs/ca.crt \
-          --cert certs/specmatic-client.crt \
-          --key certs/specmatic-client.key
-        specmatic test
+    command: test
