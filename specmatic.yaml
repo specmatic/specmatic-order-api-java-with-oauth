@@ -7,6 +7,8 @@ systemUnderTest:
     settings:
       schemaResiliencyTests: all
 specmatic:
+  license:
+    path: /specmatic/specmatic-license.txt
   governance:
     successCriteria:
       minCoveragePercentage: 70

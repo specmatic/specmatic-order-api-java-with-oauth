@@ -57,7 +57,7 @@ It also verifies that a request without a client certificate fails during the TL
 
 ### Docker Compose end-to-end test
 
-Build the Order API JAR before starting Compose. The test service uses the `specmatic/enterprise-snapshots:latest` image with its built-in entrypoint.
+Build the Order API JAR before starting Compose. The test service uses the `specmatic/enterprise-snapshots:latest` image and mounts `~/.specmatic/specmatic-license.txt` read-only at `/specmatic/specmatic-license.txt`. Specmatic loads the license from the path in `specmatic.yaml`.
 
 ```shell
 ./gradlew bootJar

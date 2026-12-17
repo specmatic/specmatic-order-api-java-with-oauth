@@ -92,4 +92,5 @@ services:
       KEYCLOAK_SERVICE_ACCOUNT_PASSWORD: SvcAcct-Products!2026
     volumes:
       - .:/usr/src/app
+      - "${HOME}/.specmatic/specmatic-license.txt:/specmatic/specmatic-license.txt:ro"
     command: test
