@@ -1,0 +1,21 @@
+{
+  "name": "invalid API key is rejected",
+  "partial": {
+    "http-request": {
+      "method": "DELETE",
+      "path": "/products/10",
+      "headers": {
+        "X-API-Key": "INVALID_KEY"
+      }
+    },
+    "http-response": {
+      "status": 401,
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "error": "Unauthorized"
+      }
+    }
+  }
+}
