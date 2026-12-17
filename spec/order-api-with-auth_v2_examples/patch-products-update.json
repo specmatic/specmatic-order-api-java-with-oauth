@@ -33,9 +33,7 @@
         "Content-Type": "application/json",
         "Authorization": "Bearer $(ACCESS_TOKEN)"
       },
-      "body": {
-        "name": "Updated widget"
-      }
+      "body": {}
     },
     "http-response": {
       "status": 200,

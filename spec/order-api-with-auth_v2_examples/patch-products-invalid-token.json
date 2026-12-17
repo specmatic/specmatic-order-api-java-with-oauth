@@ -5,15 +5,9 @@
       "method": "PATCH",
       "path": "/products/10",
       "headers": {
-        "Authorization": "Bearer invalid-token",
-        "Content-Type": "application/json"
+        "Authorization": "Bearer invalid-token"
       },
-      "body": {
-        "id": 10,
-        "name": "Widget",
-        "type": "gadget",
-        "inventory": 10
-      }
+      "body": {}
     },
     "http-response": {
       "status": 401,

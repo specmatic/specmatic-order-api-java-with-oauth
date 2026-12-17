@@ -5,14 +5,9 @@
       "method": "POST",
       "path": "/orders",
       "headers": {
-        "Authorization": "Bearer invalid-token",
-        "Content-Type": "application/json"
+        "Authorization": "Bearer invalid-token"
       },
-      "body": {
-        "productid": 10,
-        "count": 1,
-        "status": "pending"
-      }
+      "body": {}
     },
     "http-response": {
       "status": 401,

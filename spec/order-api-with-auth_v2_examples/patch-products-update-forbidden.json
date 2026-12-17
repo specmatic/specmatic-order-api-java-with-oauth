@@ -31,9 +31,7 @@
         "Content-Type": "application/json",
         "Authorization": "Bearer $(ACCESS_TOKEN)"
       },
-      "body": {
-        "name": "Renamed widget"
-      }
+      "body": {}
     },
     "http-response": {
       "status": 403,

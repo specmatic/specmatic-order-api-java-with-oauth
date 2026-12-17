@@ -32,8 +32,7 @@
         "Authorization": "Bearer $(ACCESS_TOKEN)"
       },
       "body": {
-        "productid": 10,
-        "count": 2
+        "productid": 10
       }
     },
     "http-response": {
