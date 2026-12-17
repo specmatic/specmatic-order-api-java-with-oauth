@@ -1,5 +1,5 @@
 {
-  "name": "authenticated customer can create products without required scope",
+  "name": "authenticated customer cannot create products because they lack the required scope",
   "before": [
     {
       "type": "http",
