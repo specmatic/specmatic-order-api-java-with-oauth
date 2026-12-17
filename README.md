@@ -61,6 +61,9 @@ The Dockerfile copies a prebuilt application JAR, so build it before starting Co
 
 ```shell
 ./gradlew bootJar
+```
+
+```shell
 docker compose -f docker-compose-test.yaml up --build --abort-on-container-exit --exit-code-from specmatic-test
 ```
 
