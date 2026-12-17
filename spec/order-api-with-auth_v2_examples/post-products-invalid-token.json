@@ -1,5 +1,5 @@
 {
-  "name": "invalid bearer token is rejected",
+  "name": "API2:Broken authentication:POST /products must reject an invalid bearer token",
   "partial": {
     "http-request": {
       "method": "POST",

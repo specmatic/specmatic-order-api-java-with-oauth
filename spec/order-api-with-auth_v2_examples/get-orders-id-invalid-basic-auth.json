@@ -1,5 +1,5 @@
 {
-  "name": "invalid basic credentials are rejected",
+  "name": "API2:Broken authentication:GET /orders/{id} must reject an invalid basic credentials are rejected",
   "partial": {
     "http-request": {
       "method": "GET",

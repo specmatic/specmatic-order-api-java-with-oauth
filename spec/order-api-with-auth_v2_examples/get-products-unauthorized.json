@@ -1,5 +1,5 @@
 {
-  "name": "API2:Missing authentication:auth in spec but missing in implementation",
+  "name": "API2:Missing authentication:GET /products must reject a missing bearer token",
   "http-request": {
     "method": "GET",
     "path": "/products",
