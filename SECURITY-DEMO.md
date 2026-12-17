@@ -17,11 +17,6 @@ Each order has an owner, recorded from the caller's Keycloak username when the o
 
 [PATCH /orders/{id}](spec/order-api-with-auth_v2.yaml) requires `order:create`, and `user1` has that scope. The [example](spec/order-api-with-auth_v2_examples/patch-orders-update-other-customer.json) has `user1` cancel order 20 and expects `403 Forbidden`. An order that does not exist returns `404 Not Found`.
 
-Open the `PATCH /orders/{id}` → `403` entry for that example in both reports. On [security-demo](demo-reports/security-demo/test/html/index.html), the API checks only the scope, then updates whichever order the body names, so `user1` changes `user2`'s order and gets `200 OK`. On [security-demo-fixed](demo-reports/security-demo-fixed/test/html/index.html), the service loads the order named in the path, requires the body id to match, and compares the order's owner with the caller. The API returns `403 Forbidden` and order 20 is unchanged. The [update of user1's own order 10](spec/order-api-with-auth_v2_examples/patch-orders-update.json) returns `200 OK` on both branches.
-
-Only this operation has a per-customer identity. `GET /orders/{id}` uses one shared Basic Auth user and `DELETE /orders/{id}` uses an API key, so neither can tell customers apart.
-
-
 ## Broken function-level authorisation (API5:2023 · Require explicit permission to create products.)
 
 [POST /products](spec/order-api-with-auth_v2.yaml) requires the OAuth scope `product:create`. The [customer example](spec/order-api-with-auth_v2_examples/post-products-create-forbidden.json) requests that scope as `user1`. Keycloak authenticates the customer but omits the scope because the customer can only create orders.
