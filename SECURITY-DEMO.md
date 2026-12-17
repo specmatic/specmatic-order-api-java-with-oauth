@@ -38,3 +38,13 @@ On `security-demo`, product search still accepts the retired `GET /v1/products` 
 On both branches, [Specmatic](specmatic.yaml) compares Spring Boot's `/actuator/mappings` with OpenAPI and enforces `maxMissedOperationsInSpec: 0`. Search the [demo CTRF report](demo-reports/security-demo/test/ctrf/ctrf-report.json) for `/v1/products`. Its coverage status is `missing in spec`. The [fixed report](demo-reports/security-demo-fixed/test/ctrf/ctrf-report.json) has no such operation.
 
 This is a coverage check, so it adds no request example or sixth failed test. It checks routes on the running service. Other hosts and deployments need their own inventory checks.
+
+## Broken object-level authorisation (API1:2023 · Check that the authenticated caller may act on the specific object, every time an operation uses a caller-supplied object ID.)
+
+Each order has an owner, recorded from the caller's Keycloak username when the order is created. Order 10 belongs to `user1`. Order 20 belongs to another customer, `user2`. The owner is never read from or written to JSON.
+
+[PATCH /orders/{id}](spec/order-api-with-auth_v2.yaml) requires `order:create`, and `user1` has that scope. The [example](spec/order-api-with-auth_v2_examples/patch-orders-update-other-customer.json) has `user1` cancel order 20 and expects `403 Forbidden`. An order that does not exist returns `404 Not Found`.
+
+Open the `PATCH /orders/{id}` → `403` entry for that example in both reports. On [security-demo](demo-reports/security-demo/test/html/index.html), the API checks only the scope, then updates whichever order the body names, so `user1` changes `user2`'s order and gets `200 OK`. On [security-demo-fixed](demo-reports/security-demo-fixed/test/html/index.html), the service loads the order named in the path, requires the body id to match, and compares the order's owner with the caller. The API returns `403 Forbidden` and order 20 is unchanged. The [update of user1's own order 10](spec/order-api-with-auth_v2_examples/patch-orders-update.json) returns `200 OK` on both branches.
+
+Only this operation has a per-customer identity. `GET /orders/{id}` uses one shared Basic Auth user and `DELETE /orders/{id}` uses an API key, so neither can tell customers apart.

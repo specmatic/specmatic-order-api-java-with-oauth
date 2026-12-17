@@ -22,6 +22,21 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
+    fun `uses the preferred username as the principal`() {
+        val jwt = Jwt.withTokenValue("token")
+            .header("alg", "none")
+            .claim("sub", "6649af72-1a00-40c3-84e6-ebf5ee6f726b")
+            .claim("preferred_username", "user1")
+            .build()
+
+        SecurityContextHolder.getContext().authentication = JwtAuthenticationToken(jwt, emptyList())
+
+        filter.doFilter(MockHttpServletRequest("PATCH", "/orders/10"), MockHttpServletResponse(), MockFilterChain())
+
+        assertThat(SecurityContextHolder.getContext().authentication.principal).isEqualTo(User("user1"))
+    }
+
+    @Test
     fun `preserves scope authorities while adapting the principal`() {
         val jwt = Jwt.withTokenValue("token")
             .header("alg", "none")

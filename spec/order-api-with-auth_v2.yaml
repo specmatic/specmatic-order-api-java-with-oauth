@@ -333,6 +333,12 @@ paths:
           $ref: "./common_responses.yaml#/components/responses/BadRequest"
         "403":
           $ref: "./common_responses.yaml#/components/responses/Forbidden"
+        "404":
+          description: The order does not exist
+          content:
+            application/json:
+              schema:
+                $ref: "./common_response_schema.yaml#/components/schemas/BadRequestErrorResponseBody"
       requestBody:
         required: true
         content:

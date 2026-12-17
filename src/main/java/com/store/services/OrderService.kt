@@ -5,11 +5,13 @@ import com.store.model.DB
 import com.store.model.Id
 import com.store.model.Order
 import com.store.model.OrderStatus
+import com.store.model.User
 import org.springframework.stereotype.Service
 
 @Service
 class OrderService {
-    fun createOrder(order: Order): Id {
+    fun createOrder(order: Order, caller: User): Id {
+        order.owner = caller.name
         DB.reserveProductInventory(order.productid, order.count)
         DB.addOrder(order)
         return Id(order.id)
@@ -23,7 +25,8 @@ class OrderService {
         DB.deleteOrder(id)
     }
 
-    fun updateOrder(order: Order) {
+    // Security demo: updates whichever order the body names without checking who owns it.
+    fun updateOrder(id: Int, order: Order, caller: User) {
         if (order.id == 0)
             throw ValidationException("Product id cannot be null")
         DB.updateOrder(order)

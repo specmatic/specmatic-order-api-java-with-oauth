@@ -27,13 +27,15 @@
   ],
   "partial": {
     "http-request": {
-      "path": "/orders/(id:number)",
+      "path": "/orders/10",
       "method": "PATCH",
       "headers": {
         "Content-Type": "application/json",
         "Authorization": "Bearer $(ACCESS_TOKEN)"
       },
-      "body": {}
+      "body": {
+        "id": 10
+      }
     },
     "http-response": {
       "status": 200,

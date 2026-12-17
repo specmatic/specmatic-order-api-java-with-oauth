@@ -47,7 +47,7 @@ class OAuthScopeSecurityTest {
 
     @Test
     fun `user1 can create and update orders with order create scope`() {
-        whenever(orderService.createOrder(any())).thenReturn(Id(1))
+        whenever(orderService.createOrder(any(), any())).thenReturn(Id(1))
 
         postAsScope("/orders", "user1", "order:create", """{"productid":10,"count":2,"status":"pending","id":10}""")
             .andExpect(status().isCreated)
@@ -56,8 +56,8 @@ class OAuthScopeSecurityTest {
         patchAsScope("/orders/10", "user1", "order:create", """{"productid":10,"count":1,"status":"pending","id":10}""")
             .andExpect(status().isOk)
 
-        verify(orderService).createOrder(any())
-        verify(orderService).updateOrder(any())
+        verify(orderService).createOrder(any(), any())
+        verify(orderService).updateOrder(any(), any(), any())
         verifyNoMoreInteractions(orderService)
     }
 
