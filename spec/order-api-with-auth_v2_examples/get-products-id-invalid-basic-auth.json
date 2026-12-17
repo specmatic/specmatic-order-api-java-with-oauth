@@ -1,0 +1,21 @@
+{
+  "name": "invalid basic credentials are rejected",
+  "partial": {
+    "http-request": {
+      "method": "GET",
+      "path": "/products/10",
+      "headers": {
+        "Authorization": "Basic aW52YWxpZDppbnZhbGlk"
+      }
+    },
+    "http-response": {
+      "status": 401,
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "error": "Unauthorized"
+      }
+    }
+  }
+}

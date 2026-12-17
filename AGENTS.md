@@ -26,8 +26,8 @@ Return to the starting branch when you finish.
 
 | Branch | HTML | CTRF JSON | Contract tests |
 | --- | --- | --- | --- |
-| security-demo | [Report](demo-reports/security-demo/test/html/index.html) | [Results](demo-reports/security-demo/test/ctrf/ctrf-report.json) | 174 passed, 6 failed |
-| security-demo-fixed | [Report](demo-reports/security-demo-fixed/test/html/index.html) | [Results](demo-reports/security-demo-fixed/test/ctrf/ctrf-report.json) | 180 passed, 0 failed |
+| security-demo | [Report](demo-reports/security-demo/test/html/index.html) | [Results](demo-reports/security-demo/test/ctrf/ctrf-report.json) | 183 passed, 6 failed |
+| security-demo-fixed | [Report](demo-reports/security-demo-fixed/test/html/index.html) | [Results](demo-reports/security-demo-fixed/test/ctrf/ctrf-report.json) | 189 passed, 0 failed |
 
 The six failures are the example-based scenarios in SECURITY-DEMO.md: API1, both API2 scenarios, both API3 scenarios and API5. API9 is a coverage check and is not counted.
 

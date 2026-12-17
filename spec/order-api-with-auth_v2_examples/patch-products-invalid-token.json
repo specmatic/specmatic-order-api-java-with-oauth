@@ -1,0 +1,21 @@
+{
+  "name": "invalid bearer token is rejected",
+  "partial": {
+    "http-request": {
+      "method": "PATCH",
+      "path": "/products/10",
+      "headers": {
+        "Authorization": "Bearer invalid-token"
+      }
+    },
+    "http-response": {
+      "status": 401,
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "error": "Unauthorized"
+      }
+    }
+  }
+}
