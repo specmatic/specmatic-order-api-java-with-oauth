@@ -74,4 +74,4 @@ services:
           --cacert certs/ca.crt \
           --cert certs/specmatic-client.crt \
           --key certs/specmatic-client.key
-        specmatic test --filter="PATH!='/health'"
+        specmatic test

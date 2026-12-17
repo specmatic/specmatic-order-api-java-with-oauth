@@ -32,7 +32,7 @@ components:
     orderServiceTest:
       openapi:
         type: test
-        filter: "PATH!='/internal/metrics' && PATH!='/health'"
+        filter: "PATH!='/internal/metrics'"
         baseUrl: ${APP_BASE_URL:https://localhost:8443}
         actuatorUrl: ${ACTUATOR_URL:https://localhost:8443/actuator/mappings}
         cert:
