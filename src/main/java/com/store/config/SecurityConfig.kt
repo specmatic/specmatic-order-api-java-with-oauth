@@ -28,7 +28,7 @@ open class SecurityConfig {
             .csrf().disable()  // Disable CSRF for API key and token-based authentication
             .authorizeRequests { auth ->
                 // Write endpoints require operation-specific OAuth2 scopes
-                auth.requestMatchers(HttpMethod.POST, "/products").hasAuthority("SCOPE_product:create")
+                auth.requestMatchers(HttpMethod.POST, "/products").authenticated() // Demo: missing product:create scope check
                 auth.requestMatchers(HttpMethod.PATCH, "/products/**").hasAuthority("SCOPE_product:create")
                 auth.requestMatchers(HttpMethod.POST, "/orders").hasAuthority("SCOPE_order:create")
                 auth.requestMatchers(HttpMethod.PATCH, "/orders/**").hasAuthority("SCOPE_order:create")

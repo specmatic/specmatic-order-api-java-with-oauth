@@ -1,4 +1,5 @@
 {
+  "name": "authenticated customer can create products without required scope",
   "before": [
     {
       "type": "http",
@@ -30,7 +31,11 @@
         "Content-Type": "application/json",
         "Authorization": "Bearer $(ACCESS_TOKEN)"
       },
-      "body": {}
+      "body": {
+        "name": "Demo notebook",
+        "type": "book",
+        "inventory": 10
+      }
     },
     "http-response": {
       "status": 403,
