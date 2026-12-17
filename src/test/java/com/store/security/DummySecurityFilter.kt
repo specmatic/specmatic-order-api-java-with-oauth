@@ -50,8 +50,9 @@ class DummySecurityFilter : OncePerRequestFilter() {
             }
         }
 
+        // Mock tokens carry no identity, so act as the demo customer who owns order 10.
         SecurityContextHolder.getContext().authentication = PreAuthenticatedAuthenticationToken(
-            User("Authenticated User"),
+            User("user1"),
             null,
             emptyList()
         ).apply { isAuthenticated = true }

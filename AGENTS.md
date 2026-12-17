@@ -24,8 +24,8 @@ Return to the starting branch after comparing results. Use the container test fo
 
 | Branch | HTML | CTRF JSON | Expected contract results |
 | --- | --- | --- | --- |
-| security-demo | [Open report](demo-reports/security-demo/test/html/index.html) | [Results](demo-reports/security-demo/test/ctrf/ctrf-report.json) | 173 passed, 5 failed |
-| security-demo-fixed | [Open report](demo-reports/security-demo-fixed/test/html/index.html) | [Results](demo-reports/security-demo-fixed/test/ctrf/ctrf-report.json) | 178 passed, 0 failed |
+| security-demo | [Open report](demo-reports/security-demo/test/html/index.html) | [Results](demo-reports/security-demo/test/ctrf/ctrf-report.json) | 173 passed, 6 failed |
+| security-demo-fixed | [Open report](demo-reports/security-demo-fixed/test/html/index.html) | [Results](demo-reports/security-demo-fixed/test/ctrf/ctrf-report.json) | 179 passed, 0 failed |
 
 Both directories are gitignored and survive branch switches and Gradle clean. Each run replaces its own report. Confirm the files were refreshed before relying on them, especially if startup failed. With `CI=true`, reports go under `build/reports/specmatic/test/` instead.
 
@@ -39,6 +39,7 @@ In each HTML report, select the operation and expected response code to inspect 
 | POST /products as the authorised service account | 201 | 201 |
 | GET /products/10 as a customer | 200 with unexpected costPrice | 200 with sellingPrice only among prices |
 | PATCH /products/10 with costPrice as the authorised service account | 200 | 400 |
+| PATCH /orders/20 as user1, whose order is 10 | 200 | 403 |
 
 If the HTML view omits request or response details, inspect the matching CTRF entry under `results.tests` using `extra.input` and `extra.outputs`. Redact credentials and tokens when sharing results.
 

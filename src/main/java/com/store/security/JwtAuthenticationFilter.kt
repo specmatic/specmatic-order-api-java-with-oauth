@@ -21,9 +21,12 @@ class JwtAuthenticationFilter : OncePerRequestFilter() {
             val authorities = authentication.authorities.toList()
             logger.info("Request: ${request.method} ${request.requestURI} received with JWT authorities: ${authorities.joinToString(", ")}")
             SecurityContextHolder.getContext().authentication =
-                PreAuthenticatedAuthenticationToken(User(authentication.name), null, authorities)
+                PreAuthenticatedAuthenticationToken(User(username(authentication)), null, authorities)
         }
 
         filterChain.doFilter(request, response)
     }
+
+    private fun username(authentication: JwtAuthenticationToken): String =
+        authentication.token.getClaimAsString("preferred_username") ?: authentication.name
 }

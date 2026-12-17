@@ -18,7 +18,7 @@ class Orders {
 
     @PostMapping("/orders")
     fun create(@Valid @RequestBody order: Order, @AuthenticationPrincipal user: User): ResponseEntity<Id> {
-        val orderId = orderService.createOrder(order)
+        val orderId = orderService.createOrder(order, user)
         return ResponseEntity(orderId, HttpStatus.CREATED)
     }
 
@@ -43,7 +43,7 @@ class Orders {
         @Valid @RequestBody order: Order,
         @AuthenticationPrincipal user: User
     ): ResponseEntity<String> {
-        orderService.updateOrder(order)
+        orderService.updateOrder(id, order, user)
         return ResponseEntity(HttpStatus.OK)
     }
 

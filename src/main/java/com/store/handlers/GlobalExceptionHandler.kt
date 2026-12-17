@@ -1,5 +1,6 @@
 package com.store.handlers
 
+import com.store.exceptions.ForbiddenException
 import com.store.exceptions.NotFoundException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -21,6 +22,12 @@ class GlobalExceptionHandler {
                 "resource not found"
             )
         )
+    }
+
+    @ExceptionHandler(ForbiddenException::class)
+    fun handleForbidden(ex: ForbiddenException): ResponseEntity<ErrorResponse> {
+        val forbidden = HttpStatus.FORBIDDEN
+        return ResponseEntity.status(forbidden).body(errorResponse(forbidden, ex, "Forbidden", "Access denied"))
     }
 
     @ExceptionHandler(Exception::class)
