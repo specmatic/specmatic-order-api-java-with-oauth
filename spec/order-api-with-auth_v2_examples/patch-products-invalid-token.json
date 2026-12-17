@@ -1,11 +1,18 @@
 {
-  "name": "invalid bearer token is rejected",
+  "name": "API2:Broken authentication:PATCH /products/{id} must reject an invalid bearer token",
   "partial": {
     "http-request": {
       "method": "PATCH",
       "path": "/products/10",
       "headers": {
-        "Authorization": "Bearer invalid-token"
+        "Authorization": "Bearer invalid-token",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "id": 10,
+        "name": "Widget",
+        "type": "gadget",
+        "inventory": 10
       }
     },
     "http-response": {

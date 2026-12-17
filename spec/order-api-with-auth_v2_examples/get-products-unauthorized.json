@@ -1,10 +1,10 @@
 {
-  "name": "API2:Missing authentication:auth in spec but missing in implementation",
+  "name": "API2:Broken authentication:GET /products must reject an invalid bearer token",
   "http-request": {
     "method": "GET",
     "path": "/products",
     "headers": {
-      "Authorization": ""
+      "Authorization": "Bearer invalid-token"
     }
   },
   "http-response": {

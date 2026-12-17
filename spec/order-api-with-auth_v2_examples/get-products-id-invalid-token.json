@@ -1,11 +1,11 @@
 {
-  "name": "invalid basic credentials are rejected",
+  "name": "API2:Broken authentication:GET /products/{id} must reject an invalid bearer token",
   "partial": {
     "http-request": {
       "method": "GET",
-      "path": "/orders/10",
+      "path": "/products/10",
       "headers": {
-        "Authorization": "Basic aW52YWxpZDppbnZhbGlk"
+        "Authorization": "Bearer invalid-token"
       }
     },
     "http-response": {

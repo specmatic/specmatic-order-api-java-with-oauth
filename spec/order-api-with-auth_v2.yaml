@@ -342,7 +342,6 @@ paths:
       security:
         - apiKeyAuth: []
 components:
-  schemas:
   securitySchemes:
     bearerAuth:
       type: http

@@ -1,5 +1,5 @@
 {
-  "name": "invalid API key is rejected",
+  "name": "API2:Broken authentication:DELETE /products/{id} must reject an invalid API key",
   "partial": {
     "http-request": {
       "method": "DELETE",

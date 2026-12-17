@@ -123,6 +123,8 @@ class OAuthScopeSecurityTest {
     @ParameterizedTest
     @ValueSource(strings = ["/products", "/orders"])
     fun `reads require a bearer token`(path: String) {
+        mockMvc.perform(get(path)).andExpect(status().isUnauthorized)
+
         mockMvc.perform(get(path).with(httpBasic("user", "password")))
             .andExpect(status().isUnauthorized)
 

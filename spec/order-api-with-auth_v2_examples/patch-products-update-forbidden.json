@@ -1,4 +1,5 @@
 {
+  "name": "API5:Broken function-level authorisation:authenticated customer cannot update products without product:create",
   "before": [
     {
       "type": "http",
@@ -30,7 +31,9 @@
         "Content-Type": "application/json",
         "Authorization": "Bearer $(ACCESS_TOKEN)"
       },
-      "body": {}
+      "body": {
+        "name": "Renamed widget"
+      }
     },
     "http-response": {
       "status": 403,

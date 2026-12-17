@@ -1,11 +1,17 @@
 {
-  "name": "invalid bearer token is rejected",
+  "name": "API2:Broken authentication:POST /orders must reject an invalid bearer token",
   "partial": {
     "http-request": {
       "method": "POST",
       "path": "/orders",
       "headers": {
-        "Authorization": "Bearer invalid-token"
+        "Authorization": "Bearer invalid-token",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "productid": 10,
+        "count": 1,
+        "status": "pending"
       }
     },
     "http-response": {
