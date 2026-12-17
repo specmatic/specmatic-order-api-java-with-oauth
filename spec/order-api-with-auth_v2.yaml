@@ -50,7 +50,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "./common.yaml#/components/schemas/Product"
+                $ref: "./common.yaml#/components/schemas/CustomerProduct"
               examples:
                 GET_DETAILS:
                   value:
@@ -58,6 +58,7 @@ paths:
                     type: "gadget"
                     inventory: 10
                     id: 10
+                    sellingPrice: 499.99
         "401":
           $ref: "./common_responses.yaml#/components/responses/Unauthorized"
         "400":

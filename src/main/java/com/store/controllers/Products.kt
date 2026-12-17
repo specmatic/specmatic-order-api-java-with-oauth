@@ -16,6 +16,8 @@ import jakarta.validation.Valid
 
 private val typesOfProducts = listOf("gadget", "book", "food", "other")
 
+data class ProductSummary(val id: Int, val name: String, val type: String, val inventory: Int)
+
 @RestController
 open class Products {
 
@@ -66,11 +68,13 @@ open class Products {
         @RequestParam(name = "name", required = false) name: String?,
         @RequestParam(name = "type", required = false) type: String?,
         @RequestParam(name = "status", required = false) status: String?
-    ): ResponseEntity<List<Product>> {
+    ): ResponseEntity<List<ProductSummary>> {
         // An exception thrown by some internal bug...
         if (name == "unknown")
             return ResponseEntity(HttpStatus.INTERNAL_SERVER_ERROR)
-        val products = productService.findProducts(name, type, status)
+        val products = productService.findProducts(name, type, status).map {
+            ProductSummary(it.id, it.name, it.type, it.inventory)
+        }
         return ResponseEntity(products, HttpStatus.OK)
     }
 }

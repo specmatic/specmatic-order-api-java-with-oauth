@@ -16,3 +16,11 @@ See @spec/order-api-with-auth_v2_examples/delete-orders-invalid-api-key.json. On
 [POST /products](spec/order-api-with-auth_v2.yaml) requires the OAuth scope `product:create`. The [customer example](spec/order-api-with-auth_v2_examples/post-products-create-forbidden.json) requests that scope as `user1`. Keycloak authenticates the customer but omits the scope because the customer can only create orders.
 
 Compare the `POST /products` entries in the two reports. On [security-demo](demo-reports/security-demo/test/html/index.html), the API checks only that the caller is authenticated, so the customer gets `201 Created`. On [security-demo-fixed](demo-reports/security-demo-fixed/test/html/index.html), the API checks `SCOPE_product:create` and returns `403 Forbidden`. The [authorised service account](spec/order-api-with-auth_v2_examples/post-products-create.json) gets `201 Created` on both branches.
+
+## Excessive data exposure (API3:2023 · Return only the properties the caller is allowed to see.)
+
+Open the `GET /products/{id}` → `200` entry for `GET_DETAILS` in both reports. The [customer response schema](spec/common.yaml) requires `sellingPrice` and sets `additionalProperties: false`. The store's internal `costPrice` is outside that contract.
+
+On [security-demo](demo-reports/security-demo/test/html/index.html), the controller returns the entire Product for `GET /products/10`. The customer sees both the selling price (499.99) and the cost price (350.00). Specmatic flags the unexpected `costPrice` even though the status is 200.
+
+On [security-demo-fixed](demo-reports/security-demo-fixed/test/html/index.html), the controller maps the product to a customer response containing only `id`, `name`, `type`, `inventory` and `sellingPrice`. Compare the response bodies to confirm that the selling price remains visible.

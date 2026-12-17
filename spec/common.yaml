@@ -16,6 +16,21 @@ components:
         - name
         - type
         - inventory
+    CustomerProduct:
+      type: object
+      additionalProperties: false
+      required: [id, name, type, inventory, sellingPrice]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          $ref: './common-schemas.yaml#/components/schemas/ProductType'
+        inventory:
+          type: integer
+        sellingPrice:
+          type: number
     ProductId:
       $ref: './common-schemas.yaml#/components/schemas/Id'
     Product:
