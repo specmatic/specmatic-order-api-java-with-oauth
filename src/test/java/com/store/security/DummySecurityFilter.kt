@@ -9,7 +9,6 @@ import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import java.time.OffsetDateTime
-import java.util.Base64
 
 class DummySecurityFilter : OncePerRequestFilter() {
     override fun doFilterInternal(
@@ -34,7 +33,7 @@ class DummySecurityFilter : OncePerRequestFilter() {
                     return
                 }
             }
-            HttpMethod.GET.name() -> authenticateBasic(request)
+            HttpMethod.GET.name() -> (bearerToken(request) != null)
                 .takeIf { it } ?: run {
                     response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Authentication failed")
                     return
@@ -61,15 +60,7 @@ class DummySecurityFilter : OncePerRequestFilter() {
     }
 
     private fun authorizeOAuth2(request: HttpServletRequest): AuthResult {
-        val authHeader = request.getHeader("Authorization")
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            return AuthResult.UNAUTHORIZED
-        }
-
-        val token = authHeader.removePrefix("Bearer ").trim()
-        if (!token.startsWith("mock-token-")) {
-            return AuthResult.UNAUTHORIZED
-        }
+        val token = bearerToken(request) ?: return AuthResult.UNAUTHORIZED
 
         val hasOrderCreateScope = token.contains("scope-order:create")
         val hasProductCreateScope = token.contains("scope-product:create")
@@ -82,24 +73,14 @@ class DummySecurityFilter : OncePerRequestFilter() {
         }
     }
 
-    private fun authenticateBasic(request: HttpServletRequest): Boolean {
-        val authHeader = request.getHeader("Authorization")
-        if (authHeader != null && authHeader.startsWith("Basic ")) {
-            try {
-                val base64Credentials = authHeader.substring("Basic ".length)
-                val credentials = String(Base64.getDecoder().decode(base64Credentials))
-                // Just verify format username:password exists, don't validate actual credentials in test mode
-                return credentials.contains(":")
-            } catch (e: Exception) {
-                return false
-            }
-        }
-        return false
-    }
+    private fun bearerToken(request: HttpServletRequest): String? =
+        request.getHeader("Authorization")
+            ?.takeIf { it.startsWith("Bearer mock-token-") }
+            ?.removePrefix("Bearer ")
 
     private fun authenticateApiKey(request: HttpServletRequest): Boolean {
         val apiKey = request.getHeader("X-API-Key")
-        return apiKey != null && apiKey.isNotEmpty()
+        return apiKey == ApiKeyAuthenticationFilter.VALID_API_KEY
     }
 
     private fun sendForbidden(response: HttpServletResponse) {

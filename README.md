@@ -1,6 +1,6 @@
 # Specmatic Sample: Order API Security
 
-This Spring Boot sample demonstrates an Order API with OAuth 2.0 operation scopes, HTTP Basic authentication, API-key authentication, and mutual TLS (mTLS).
+This Spring Boot sample demonstrates an Order API with OAuth 2.0 bearer tokens and operation scopes, API-key authentication, and mutual TLS (mTLS).
 
 ## Contract and application-owned examples
 
@@ -12,7 +12,7 @@ The OpenAPI contract is checked in at [`spec/order-api-with-auth_v2.yaml`](spec/
 
 - `POST /orders` and `PATCH /orders/{id}` require `order:create`.
 - `POST /products` and `PATCH /products/{id}` require `product:create`.
-- `GET` operations use HTTP Basic authentication.
+- Product and order `GET` operations require a Keycloak bearer token.
 - `DELETE` operations use the `X-API-Key` header.
 - `GET /health` is public at the HTTP authorization layer.
 
@@ -43,7 +43,7 @@ This starts the application in the `test` profile, uses the in-process mock toke
 ./gradlew test --tests com.store.ContractTest
 ```
 
-The mock token server preserves the fixture flow: the fixture requests a scope, captures `ACCESS_TOKEN`, and the test security filter authorizes that captured token.
+Authenticated read and write examples obtain their access tokens through `before` fixtures. The local mock token server supports the same flow, including operation scopes for writes.
 
 ### JUnit with Testcontainers
 

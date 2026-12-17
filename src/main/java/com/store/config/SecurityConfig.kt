@@ -10,12 +10,7 @@ import org.springframework.http.HttpMethod
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configurers.ExpressionUrlAuthorizationConfigurer
 import org.springframework.security.config.annotation.web.configurers.oauth2.server.resource.OAuth2ResourceServerConfigurer
-import org.springframework.security.core.userdetails.User
-import org.springframework.security.core.userdetails.UserDetailsService
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
-import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationFilter
-import org.springframework.security.provisioning.InMemoryUserDetailsManager
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 
@@ -33,18 +28,17 @@ open class SecurityConfig {
                 auth.requestMatchers(HttpMethod.POST, "/orders").hasAuthority("SCOPE_order:create")
                 auth.requestMatchers(HttpMethod.PATCH, "/orders/**").hasAuthority("SCOPE_order:create")
 
-                // GET endpoints require Basic Auth
+                // Read endpoints require an OAuth2 bearer token.
                 auth.requestMatchers(HttpMethod.GET, "/health").permitAll()
                 auth.requestMatchers(HttpMethod.GET, "/products/**").authenticated()
                 auth.requestMatchers(HttpMethod.GET, "/orders/**").authenticated()
 
                 // DELETE endpoints require API Key
-                auth.requestMatchers(HttpMethod.DELETE, "/products/**").authenticated()
-                auth.requestMatchers(HttpMethod.DELETE, "/orders/**").authenticated()
+                auth.requestMatchers(HttpMethod.DELETE, "/products/**").hasRole("API_KEY_USER")
+                auth.requestMatchers(HttpMethod.DELETE, "/orders/**").hasRole("API_KEY_USER")
 
                 verifyAuthority(auth.anyRequest())
             }
-            .httpBasic()  // Enable Basic Authentication for GET endpoints
 
         http.exceptionHandling()
             .authenticationEntryPoint(restSecurityExceptionHandler)
@@ -71,21 +65,6 @@ open class SecurityConfig {
 
     protected open fun verifyAuthority(authorizedUrl: ExpressionUrlAuthorizationConfigurer<HttpSecurity>.AuthorizedUrl) {
         authorizedUrl.permitAll()
-    }
-
-    @Bean
-    open fun userDetailsService(): UserDetailsService {
-        val user = User.builder()
-            .username("user")
-            .password(passwordEncoder().encode("password"))
-            .roles("USER")
-            .build()
-        return InMemoryUserDetailsManager(user)
-    }
-
-    @Bean
-    open fun passwordEncoder(): PasswordEncoder {
-        return BCryptPasswordEncoder()
     }
 
 }

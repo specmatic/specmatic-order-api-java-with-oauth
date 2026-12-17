@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
 import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.security.core.authority.SimpleGrantedAuthority
@@ -117,6 +118,16 @@ class OAuthScopeSecurityTest {
             .andExpect(jsonPath("$.message").exists())
 
         verifyNoInteractions(orderService)
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["/products", "/orders"])
+    fun `reads require a bearer token`(path: String) {
+        mockMvc.perform(get(path).with(httpBasic("user", "password")))
+            .andExpect(status().isUnauthorized)
+
+        mockMvc.perform(get(path).with(jwt()))
+            .andExpect(status().isOk)
     }
 
     @Test

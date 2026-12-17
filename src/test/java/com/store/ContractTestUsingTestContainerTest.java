@@ -41,8 +41,11 @@ public class ContractTestUsingTestContainerTest {
             ? "./build/reports/specmatic"
             : "./demo-reports/security-demo-fixed";
 
-    private static final GenericContainer<?> testContainer = new GenericContainer<>("specmatic/enterprise:latest")
+    private static final GenericContainer<?> testContainer = new GenericContainer<>("specmatic/enterprise-snapshots:latest")
             .withCommand("test")
+            .withFileSystemBind(
+                    java.nio.file.Path.of(System.getProperty("user.home"), ".specmatic", "specmatic-license.txt").toString(),
+                    "/specmatic/specmatic-license.txt", BindMode.READ_ONLY)
             .withEnv("APP_BASE_URL", "https://host.docker.internal:8443")
             .withEnv("ACTUATOR_URL", "https://host.docker.internal:8443/actuator/mappings")
             .withEnv("SPECMATIC_CLIENT_KEYSTORE", "/usr/src/app/certs/specmatic-client.jks")

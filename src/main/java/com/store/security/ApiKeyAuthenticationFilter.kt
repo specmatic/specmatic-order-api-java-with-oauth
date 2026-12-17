@@ -14,7 +14,7 @@ class ApiKeyAuthenticationFilter : OncePerRequestFilter() {
 
     companion object {
         private const val API_KEY_HEADER = "X-API-Key"
-        private const val VALID_API_KEY = "APIKEY1234"  // In production, this should come from configuration
+        internal const val VALID_API_KEY = "APIKEY1234"  // In production, this should come from configuration
     }
 
     override fun doFilterInternal(

@@ -11,6 +11,8 @@ import org.springframework.context.ConfigurableApplicationContext;
 public class ContractTest implements SpecmaticContractTest {
     static {
         System.setProperty("filter", "PATH!=/health");
+        System.setProperty("DEMO_SPECMATIC_LICENSE_FILE",
+                java.nio.file.Path.of(System.getProperty("user.home"), ".specmatic", "specmatic-license.txt").toString());
     }
 
     private static ConfigurableApplicationContext context;
@@ -27,6 +29,7 @@ public class ContractTest implements SpecmaticContractTest {
     @AfterAll
     public static void tearDown() {
         System.clearProperty("KEYCLOAK_BASE_URL");
+        System.clearProperty("DEMO_SPECMATIC_LICENSE_FILE");
         System.clearProperty("filter");
         tokenServer.stop();
         if (context != null) {

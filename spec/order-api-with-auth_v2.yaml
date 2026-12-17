@@ -39,10 +39,6 @@ paths:
         required: true
         description: Identifier of the product.
         examples:
-          "API3:Excessive data exposure:GET /products/{id} should not reveal the costPrice":
-            value: 10
-          INVALID_ID:
-            value: "344"
           DELETE_PRODUCT:
             value: 20
     get:
@@ -57,14 +53,6 @@ paths:
             application/json:
               schema:
                 $ref: "./common_v2.yaml#/components/schemas/CustomerProduct"
-              examples:
-                "API3:Excessive data exposure:GET /products/{id} should not reveal the costPrice":
-                  value:
-                    name: "XYZ Phone"
-                    type: "gadget"
-                    inventory: 10
-                    id: 10
-                    sellingPrice: 499.99
         "401":
           $ref: "./common_responses.yaml#/components/responses/Unauthorized"
         "400":
@@ -75,16 +63,9 @@ paths:
             application/json:
               schema:
                 $ref: "./common_response_schema.yaml#/components/schemas/BadRequestErrorResponseBody"
-              examples:
-                INVALID_ID:
-                  value:
-                    timestamp: "2023-03-17T12:06:56.177+00:00"
-                    status: 404
-                    error: "Not Found"
-                    message: "Not found"
       operationId: get-product-id
       security:
-        - basicAuth: []
+        - bearerAuth: []
     patch:
       summary: Update product details
       description: Updates an existing product by its identifier.
@@ -171,7 +152,7 @@ paths:
         "400":
           $ref: "./common_responses.yaml#/components/responses/BadRequest"
       security:
-        - basicAuth: []
+        - bearerAuth: []
     post:
       summary: POST /products
       description: Creates a new product.
@@ -215,13 +196,6 @@ paths:
                 maxItems: 100
                 items:
                   $ref: "./common_v2.yaml#/components/schemas/Order"
-              examples:
-                200_OK:
-                  value:
-                    - productid: 10
-                      count: 2
-                      status: "pending"
-                      id: 10
         "401":
           $ref: "./common_responses.yaml#/components/responses/Unauthorized"
         "400":
@@ -235,9 +209,6 @@ paths:
           in: query
           name: productid
           description: Filter orders by product identifier.
-          examples:
-            200_OK:
-              value: 10
         - schema:
             type: string
             maxLength: 9
@@ -246,12 +217,9 @@ paths:
           in: query
           name: status
           description: Filter orders by fulfillment status.
-          examples:
-            200_OK:
-              value: fulfilled
       description: Returns orders matching the supplied query filters.
       security:
-        - basicAuth: []
+        - bearerAuth: []
     post:
       summary: POST /orders
       description: Creates a new order.
@@ -290,11 +258,6 @@ paths:
         in: path
         required: true
         description: Identifier of the order.
-        examples:
-          DETAILS:
-            value: 10
-          INVALID_ID:
-            value: 433
     get:
       summary: Fetch order details
       tags:
@@ -307,13 +270,6 @@ paths:
             application/json:
               schema:
                 $ref: "./common_v2.yaml#/components/schemas/Order"
-              examples:
-                DETAILS:
-                  value:
-                    productid: 10
-                    count: 2
-                    status: "pending"
-                    id: 10
         "401":
           $ref: "./common_responses.yaml#/components/responses/Unauthorized"
         "400":
@@ -324,17 +280,10 @@ paths:
             application/json:
               schema:
                 $ref: "./common_response_schema.yaml#/components/schemas/BadRequestErrorResponseBody"
-              examples:
-                INVALID_ID:
-                  value:
-                    timestamp: "2023-03-17T12:06:56.177+00:00"
-                    status: 404
-                    error: "Not Found"
-                    message: "Product with id 344 was not found"
       operationId: get-orders-id
       parameters: []
       security:
-        - basicAuth: []
+        - bearerAuth: []
     patch:
       summary: Update order details
       description: Updates an existing order by its identifier.
@@ -395,11 +344,11 @@ paths:
 components:
   schemas:
   securitySchemes:
-    basicAuth:
+    bearerAuth:
       type: http
-      # FIX 4: Replace basic with bearer; change description to "Bearer token authentication" (no-http-basic).
-      scheme: basic
-      description: Basic Authentication with username and password
+      scheme: bearer
+      bearerFormat: JWT
+      description: Keycloak-issued bearer token authentication for read operations.
     oAuth2AuthCode:
       type: oauth2
       description: keycloak based oauth security example

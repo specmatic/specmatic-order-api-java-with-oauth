@@ -8,7 +8,7 @@ systemUnderTest:
       schemaResiliencyTests: all
 specmatic:
   license:
-    path: /specmatic/specmatic-license.txt
+    path: ${DEMO_SPECMATIC_LICENSE_FILE:/specmatic/specmatic-license.txt}
   governance:
     successCriteria:
       minCoveragePercentage: 70
@@ -47,9 +47,6 @@ components:
           - spec:
               id: orderApiSpec
               securitySchemes:
-                basicAuth:
-                  type: basicAuth
-                  token: ${BASIC_AUTH_TOKEN:dXNlcjpwYXNzd29yZA==}
                 apiKeyAuth:
                   type: apiKey
                   token: ${API_KEY:APIKEY1234}
