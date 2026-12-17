@@ -103,7 +103,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "./common.yaml#/components/schemas/Product"
+              $ref: "./common.yaml#/components/schemas/ProductUpdate"
       security:
         - oAuth2AuthCode: ["product:create"]
     delete:

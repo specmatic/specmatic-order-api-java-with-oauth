@@ -11,11 +11,9 @@ data class Product(
     @field:NotNull @field:JsonDeserialize(using = StrictStringDeserializer::class) val name: String = "",
     @field:NotNull val type: String = "gadget",
     @field:NotNull @field:Positive val inventory: Int = 0,
-    val id: Int = idGenerator.getAndIncrement()
+    val id: Int = idGenerator.getAndIncrement(),
+    val costPrice: BigDecimal = BigDecimal("350.00")
 ) {
-    @get:JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    val costPrice = BigDecimal("350.00")
-
     @get:JsonProperty(access = JsonProperty.Access.READ_ONLY)
     val sellingPrice = BigDecimal("499.99")
 

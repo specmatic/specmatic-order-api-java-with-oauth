@@ -1,0 +1,54 @@
+{
+  "name": "service account cannot overwrite the internal cost price",
+  "before": [
+    {
+      "type": "http",
+      "http-request": {
+        "baseUrl": "${KEYCLOAK_BASE_URL:http://keycloak:8080}",
+        "path": "/realms/specmatic/protocol/openid-connect/token",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "grant_type=password&client_id=order-api&username=${KEYCLOAK_SERVICE_ACCOUNT_USERNAME:service_account}&password=${KEYCLOAK_SERVICE_ACCOUNT_PASSWORD:SvcAcct-Products!2026}&scope=product:create"
+      },
+      "http-response": {
+        "status": 200,
+        "body": {
+          "access_token": "(ACCESS_TOKEN:string)"
+        },
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      }
+    }
+  ],
+  "http-request": {
+    "path": "/products/10",
+    "method": "PATCH",
+    "headers": {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer $(ACCESS_TOKEN)"
+    },
+    "body": {
+      "id": 10,
+      "name": "XYZ Phone",
+      "type": "gadget",
+      "inventory": 10,
+      "costPrice": 0.01
+    }
+  },
+  "http-response": {
+    "status": 400,
+    "body": {
+      "timestamp": "2026-07-01T12:26:22+05:30",
+      "status": 400,
+      "error": "(string)",
+      "message": "(string)"
+    },
+    "status-text": "Bad Request",
+    "headers": {
+      "Content-Type": "application/json"
+    }
+  }
+}
