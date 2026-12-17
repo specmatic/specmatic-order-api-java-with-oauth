@@ -1,5 +1,6 @@
 package com.store.services
 
+import com.store.exceptions.NotFoundException
 import com.store.exceptions.ValidationException
 import com.store.model.DB
 import com.store.model.Id
@@ -29,6 +30,7 @@ class OrderService {
     fun updateOrder(id: Int, order: Order, caller: User) {
         if (order.id == 0)
             throw ValidationException("Product id cannot be null")
+        DB.findOrder(order.id) ?: throw NotFoundException("Order ${order.id} was not found")
         DB.updateOrder(order)
     }
 

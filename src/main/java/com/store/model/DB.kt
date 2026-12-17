@@ -61,6 +61,8 @@ object DB {
 
     fun getOrder(id: Int): Order = ORDERS.getValue(id)
 
+    fun findOrder(id: Int): Order? = ORDERS[id]
+
     fun deleteOrder(id: Int) {
         ORDERS.remove(id)
     }
