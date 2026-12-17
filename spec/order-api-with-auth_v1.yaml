@@ -54,7 +54,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "./common.yaml#/components/schemas/Product"
+                $ref: "./common_v1.yaml#/components/schemas/Product"
               examples:
                 GET_DETAILS:
                   value:
@@ -107,7 +107,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "./common.yaml#/components/schemas/Product"
+              $ref: "./common_v1.yaml#/components/schemas/Product"
       security:
         # FIX 9: Replace [] with ["product:create"] (require-oauth-scopes).
         - oAuth2AuthCode: []
@@ -161,7 +161,7 @@ paths:
                 # FIX 3: Uncomment maxItems below (array-max-items).
                 # maxItems: 100
                 items:
-                  $ref: "./common.yaml#/components/schemas/Product"
+                  $ref: "./common_v1.yaml#/components/schemas/Product"
         "401":
           $ref: "./common_responses.yaml#/components/responses/Unauthorized"
         "400":
@@ -177,14 +177,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "./common.yaml#/components/schemas/ProductDetails"
+              $ref: "./common_v1.yaml#/components/schemas/ProductDetails"
       responses:
         "201":
           description: POST /products
           content:
             application/json:
               schema:
-                $ref: "./common.yaml#/components/schemas/ProductId"
+                $ref: "./common_v1.yaml#/components/schemas/ProductId"
         "401":
           $ref: "./common_responses.yaml#/components/responses/Unauthorized"
         "400":
@@ -208,7 +208,7 @@ paths:
                 type: array
                 maxItems: 100
                 items:
-                  $ref: "./common.yaml#/components/schemas/Order"
+                  $ref: "./common_v1.yaml#/components/schemas/Order"
               examples:
                 200_OK:
                   value:
@@ -251,14 +251,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "./common.yaml#/components/schemas/OrderDetails"
+              $ref: "./common_v1.yaml#/components/schemas/OrderDetails"
       responses:
         "201":
           description: POST /orders
           content:
             application/json:
               schema:
-                $ref: "./common.yaml#/components/schemas/OrderId"
+                $ref: "./common_v1.yaml#/components/schemas/OrderId"
         "401":
           $ref: "./common_responses.yaml#/components/responses/Unauthorized"
         "400":
@@ -291,7 +291,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "./common.yaml#/components/schemas/Order"
+                $ref: "./common_v1.yaml#/components/schemas/Order"
               examples:
                 DETAILS:
                   value:
@@ -344,7 +344,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "./common.yaml#/components/schemas/Order"
+              $ref: "./common_v1.yaml#/components/schemas/Order"
       security:
         - oAuth2AuthCode: ["order:create"]
     delete:
