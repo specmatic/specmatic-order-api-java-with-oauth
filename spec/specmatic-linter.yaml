@@ -9,25 +9,3 @@ profiles:
       override:
         parameter-length-required: error
         additional-properties-false: error
-      company/closed-schema:
-        type: schema
-        severity: error
-        message: Object schemas without `additionalProperties` must explicitly set additionalProperties to false.
-        on:
-          type: Schema
-          property: additionalProperties
-          filterInParentKeys:
-            - schema
-        when:
-          - on:
-              type: Operation
-              property: operationId
-            must:
-              const: patch-products-id
-          - on:
-              type: RequestBody
-            must:
-              defined: true
-        must:
-          defined: true
-          const: false
