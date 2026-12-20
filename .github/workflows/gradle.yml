@@ -88,6 +88,7 @@ jobs:
         with:
           name: jacoco coverage report
           path: build/reports/jacoco/test/html
+          retention-days: 3
 
       - name: Upload CTRF Test Report
         uses: actions/upload-artifact@v6
@@ -95,13 +96,15 @@ jobs:
         with:
           name: ctrf-report
           path: build/reports/specmatic/test/ctrf/*.json
-          retention-days: 5
+          retention-days: 3
 
       - name: Upload target jar for Docker
         uses: actions/upload-artifact@v6
+        if: ${{ github.ref == 'refs/heads/main' && inputs.orchestrator_run_suffix == '' }}
         with:
           name: jar
           path: build/libs/*.jar
+          retention-days: 3
 
   docker:
     if: ${{ github.ref == 'refs/heads/main' && inputs.orchestrator_run_suffix == '' }}
