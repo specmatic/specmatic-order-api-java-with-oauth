@@ -50,3 +50,13 @@ components:
                 apiKeyAuth:
                   type: apiKey
                   token: ${API_KEY:APIKEY1234}
+fixtures:
+  http:
+    certificates:
+      - baseUrl: "*"
+        clientCert:
+          keyStore:
+            file: "/usr/src/app/certs/specmatic-client.jks"
+            password: changeit
+            alias: specmatic-client
+          keyStorePassword: changeit

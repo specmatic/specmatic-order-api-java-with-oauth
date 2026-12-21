@@ -78,12 +78,6 @@ services:
       SPECMATIC_CLIENT_KEYSTORE: /usr/src/app/certs/specmatic-client.jks
       SPECMATIC_CLIENT_KEYSTORE_PASSWORD: changeit
       SPECMATIC_CLIENT_KEY_PASSWORD: changeit
-      JAVA_TOOL_OPTIONS: >-
-        -Djavax.net.ssl.keyStore=/usr/src/app/certs/specmatic-client.jks
-        -Djavax.net.ssl.keyStorePassword=changeit
-        -Djavax.net.ssl.trustStore=/usr/src/app/certs/compose-truststore.p12
-        -Djavax.net.ssl.trustStorePassword=changeit
-      SPECMATIC_HTTP_FIXTURE_MTLS_ORIGIN: https://keycloak:8443
       KEYCLOAK_BASE_URL: https://keycloak:8443
       KEYCLOAK_USER_USERNAME: user1
       KEYCLOAK_USER_PASSWORD: password
