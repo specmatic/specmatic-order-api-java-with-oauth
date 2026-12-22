@@ -103,20 +103,7 @@ paths:
         content:
           application/json:
             schema:
-              title: Product Update
-              description: Fields a caller with product:create may change. The store sets cost price internally.
-              type: object
-              additionalProperties: true
-              required: [id, name, type, inventory]
-              properties:
-                id:
-                  type: integer
-                name:
-                  type: string
-                type:
-                  $ref: './common-schemas.yaml#/components/schemas/ProductType'
-                inventory:
-                  type: integer
+              $ref: "./common.yaml#/components/schemas/ProductUpdate"
       security:
         - oAuth2AuthCode: ["product:create"]
     delete:
