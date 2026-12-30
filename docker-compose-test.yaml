@@ -54,7 +54,7 @@ services:
     restart: on-failure
 
   specmatic-test:
-    image: specmatic/enterprise-snapshots:latest
+    image: specmatic/enterprise:latest
     depends_on:
       order-api:
         condition: service_healthy
