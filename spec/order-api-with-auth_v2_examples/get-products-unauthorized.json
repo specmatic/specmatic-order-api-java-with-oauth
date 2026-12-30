@@ -1,5 +1,5 @@
 {
-  "name": "API2:Missing authentication:GET /products must reject a missing bearer token",
+  "name": "API2:Missing authentication:GET /products must reject a empty bearer token",
   "http-request": {
     "method": "GET",
     "path": "/products",

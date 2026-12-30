@@ -1,0 +1,16 @@
+{
+  "name": "API2:Missing authentication:GET /products must reject a missing Authorization header",
+  "http-request": {
+    "method": "GET",
+    "path": "/products"
+  },
+  "http-response": {
+    "status": 401,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "error": "Unauthorized"
+    }
+  }
+}
